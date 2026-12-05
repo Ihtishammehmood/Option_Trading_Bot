@@ -1,0 +1,27 @@
+{grade_emoji} <b>{grade_label_en} | {right_en}</b> {emoji}
+<b>{symbol} | {strike} {right_en}</b> {trend_emoji}
+📅 Expiry: {expiry_short}{expiry_tag_en}
+💵 Entry: ${entry}{late_note_en}
+🎯 Target 1: ${opt_target1}
+🎯 Target 2: ${opt_target2}
+🛑 Stop: ${opt_stop}
+Option tier: {tier} | premium stop: {premium_stop_pct}%
+{underlying_en} technical stop: {stop_tf_en} close {cross_back_en} ${invalidation}
+📊 Signal score: {score}/100
+{menu_en}
+
+{disclaimer_en}
+________________
+{grade_emoji} <b>{grade_label_ar} | {right_en}</b> {emoji}
+<b>{symbol} | {strike} {right_en}</b> {trend_emoji}
+📅 تاريخ الانتهاء: {expiry_short}{expiry_tag_ar}
+💵 سعر الدخول: ${entry}{late_note_ar}
+🎯 الهدف الأول: ${opt_target1}
+🎯 الهدف الثاني: ${opt_target2}
+🛑 وقف الخسارة: ${opt_stop}
+فئة العقد: {tier} | وقف علاوة العقد: {premium_stop_pct}%
+الوقف الفني {underlying_ar}: إغلاق شمعة {stop_tf_ar} {cross_back_ar} ${invalidation}
+📊 درجة الإشارة: {score}/100
+{menu_ar}
+
+{disclaimer_ar}

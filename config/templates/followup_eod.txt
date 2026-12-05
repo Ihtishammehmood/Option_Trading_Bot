@@ -1,0 +1,2 @@
+🕒 <b>{symbol} end-of-day close</b>: signal closed at 15:45 New York time ({dte} DTE or less). Last option bid {opt_mid} ({opt_change}). Reason: {exit_reason}.
+🕒 <b>إغلاق نهاية اليوم لـ {symbol}</b>: أُغلقت الإشارة عند 15:45 بتوقيت نيويورك ({dte} أيام أو أقل حتى الانتهاء). آخر سعر شراء للعقد {opt_mid} ({opt_change}). السبب: {exit_reason}.

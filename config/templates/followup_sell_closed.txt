@@ -1,0 +1,9 @@
+✅ <b>{symbol} {strike} PUT closed</b>
+Credit ${credit}, bought back at ${buyback} -> {net_pct}% of the credit kept.
+Underlying {underlying}.
+🧪 FORWARD TEST.
+________________
+✅ <b>تم إغلاق {symbol} {strike} PUT</b>
+العلاوة ${credit}، أُعيد شراءه بـ ${buyback} -> المحتفظ به {net_pct}% من العلاوة.
+الأصل {underlying}.
+🧪 اختبار مستقبلي.

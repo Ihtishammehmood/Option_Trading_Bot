@@ -1,0 +1,29 @@
+[project]
+name = "option-trading-bot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "alpaca-py>=0.45.0",
+    "arabic-reshaper==3.0.1",
+    "backtrader==1.9.78.123",
+    "curl-cffi==0.13.0",
+    "exchange-calendars==4.8",
+    "httpx==0.25.2",
+    "ib-async==1.0.3",
+    "llvmlite==0.44.0",
+    "numba==0.61.2",
+    "numpy==2.2.6",
+    "pandas==2.2.3",
+    "pandas-market-calendars==4.6.1",
+    "pillow==11.3.0",
+    "psutil==7.0.0",
+    "pyarrow>=26.0.1",
+    "python-bidi==0.6.11",
+    "python-dotenv==1.0.1",
+    "python-telegram-bot==20.7",
+    "pytz==2024.2",
+    "tzdata==2025.1",
+    "yfinance==0.2.58",
+]

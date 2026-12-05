@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "built": "2026-11-08T17:55:37Z",
+    "note": "Hand-built from the published 7b row while Session B's research file uses a different schema. Replace with review/phase2/export_risk_cards.py output once that is reconciled.",
+    "source": "review/results/p2_shelf.md section 9, corrected 17-name run (Round 1b)"
+  },
+  "strategies": [
+    {
+      "grade": "A",
+      "id": "7b",
+      "mean_pct": 2.06,
+      "name": "Cash-secured puts (25-30 delta, 30-45 DTE)",
+      "status": "forward_test",
+      "trades": 131,
+      "win_rate": 0.83,
+      "worst_pct": -13.6
+    }
+  ]
+}

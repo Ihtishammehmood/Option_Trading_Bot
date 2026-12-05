@@ -1,0 +1,25 @@
+<b>{symbol} {right_en} | Grade {grade} ({score}/100)</b>
+Type: {trade_type_en} | Engine: {engines_en} | Setup: {setup_tf} | Daily bias: {bias_en}
+Contract: {contract} | Delta {delta} | IV Rank {iv_rank} | Spread {spread}% | OI {oi} (prior day) | Volume {volume}
+Trigger: {trigger_tf} close {cross_en} {trigger}
+Invalidation: {stop_tf_en} close {cross_back_en} {invalidation}
+Stock targets: {target1}, then {target2} | Signal validity: {valid_min} minutes
+Contract levels (the stock levels priced with the contract's IV and time left): stop ${opt_stop}, target 1 ${opt_target1}, target 2 ${opt_target2}. The targets and the stop follow the contract price; the stop needs a completed {stop_tf_en} close.
+Option tier: {tier} | premium stop: {premium_stop_pct}% from entry.
+Maximum contract entry price: ${entry_max} | Quote time: {quote_time} New York
+Why this contract: {why_en}
+Evidence: {evidence_en}
+⚠️ The score measures how well the rules were met, not the probability of profit. Not investment advice.
+________________
+<b>{symbol} {right_ar} | التقييم {grade} ({score}/100)</b>
+النوع: {trade_type_ar} | المحرك: {engines_ar} | فريم الإعداد: {setup_tf} | الاتجاه اليومي: {bias_ar}
+العقد: {contract} | دلتا {delta} | IV Rank {iv_rank} | الفارق {spread}% | العقود المفتوحة {oi} (أمس) | الحجم {volume}
+شرط الدخول: إغلاق شمعة {trigger_tf} {cross_ar} {trigger}
+إلغاء الإشارة: إغلاق شمعة {stop_tf_ar} {cross_back_ar} {invalidation}
+أهداف السهم: {target1} ثم {target2} | صلاحية الإشارة: {valid_min} دقيقة
+مستويات العقد (مستويات السهم محسوبة بسعر العقد حسب التذبذب الضمني والوقت المتبقي): الوقف ${opt_stop}، الهدف الأول ${opt_target1}، الهدف الثاني ${opt_target2}. الأهداف والوقف تتابع سعر العقد، والوقف يحتاج إغلاق شمعة {stop_tf_ar}.
+فئة العقد: {tier} | وقف علاوة العقد: {premium_stop_pct}% من سعر الدخول.
+أقصى سعر دخول للعقد: {entry_max}$ | وقت التسعير: {quote_time} بتوقيت نيويورك
+سبب اختيار العقد: {why_ar}
+الأدلة: {evidence_ar}
+⚠️ التقييم يقيس مدى تحقق شروط الاستراتيجية وليس احتمال الربح. ليست توصية استثمارية.

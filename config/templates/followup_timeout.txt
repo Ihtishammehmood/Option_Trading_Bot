@@ -1,0 +1,2 @@
+⏱ <b>{symbol} time stop</b>: target 1 not reached within {bars} bars of 15m. Signal closed. Option mid {opt_mid} ({opt_change}).
+⏱ <b>وقف زمني لـ {symbol}</b>: لم يتحقق الهدف الأول خلال {bars} شمعة 15 دقيقة. تم إغلاق الإشارة. سعر العقد {opt_mid} ({opt_change}).

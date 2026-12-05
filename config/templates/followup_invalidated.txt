@@ -1,0 +1,2 @@
+🛡 <b>{symbol} invalidated</b>: {stop_tf_en} close {cross_back_en} {invalidation}. Signal closed.
+🛡 <b>ألغيت إشارة {symbol}</b>: إغلاق شمعة {stop_tf_ar} {cross_back_ar} {invalidation}. تم إغلاق الإشارة.

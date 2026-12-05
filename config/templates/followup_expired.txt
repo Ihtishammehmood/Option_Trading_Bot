@@ -1,0 +1,2 @@
+⌛ <b>{symbol}</b>: not triggered within {valid_min} minutes. Alert expired.
+⌛ <b>انتهت صلاحية تنبيه {symbol}</b>: لم يتفعل شرط الدخول خلال {valid_min} دقيقة.

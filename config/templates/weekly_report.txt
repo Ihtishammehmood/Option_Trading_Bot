@@ -1,0 +1,6 @@
+📊 <b>Weekly Options Report</b> | {range_en}
+{wins}/{count} · Won {won} · Lost {lost} · <b>Net {net}</b>
+
+📊 <b>التقرير الأسبوعي للخيارات</b> | {range_ar}
+{wins}/{count} · الأرباح: {won} · الخسائر: {lost}
+<b>صافي الأرباح: {net}</b>

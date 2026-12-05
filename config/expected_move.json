@@ -1,0 +1,194 @@
+{
+  "_meta": {
+    "built": "2026-11-07T17:36:30Z",
+    "built_by": "review/research/p2_expected_move.py",
+    "note": "sigma_day is the standard deviation of DAILY LOG RETURNS, not annualised. rv20 IS annualised so it can be compared with an implied volatility. A symbol missing from this table makes Score v2 return no verdict for it rather than guessing.",
+    "rv20_annualised_with": 252,
+    "sessions_for_sigma_day": 60,
+    "source": "2-year IBKR 5-minute history (review/data/bars/ibkr), regular hours only"
+  },
+  "symbols": {
+    "AAPL": {
+      "last_session": "2026-11-06",
+      "price": 344.48,
+      "rv20": 0.2569880382989518,
+      "sessions": 60,
+      "sigma_day": 0.013832200169226656
+    },
+    "AMD": {
+      "last_session": "2026-11-06",
+      "price": 445.12,
+      "rv20": 1.0695231202135302,
+      "sessions": 60,
+      "sigma_day": 0.047596823058309715
+    },
+    "AMZN": {
+      "last_session": "2026-11-06",
+      "price": 261.35,
+      "rv20": 0.4110334115785319,
+      "sessions": 60,
+      "sigma_day": 0.01962750494700448
+    },
+    "AVGO": {
+      "last_session": "2026-11-06",
+      "price": 293.6,
+      "rv20": 0.562897099105255,
+      "sessions": 60,
+      "sigma_day": 0.02807779997130048
+    },
+    "CRM": {
+      "last_session": "2026-11-06",
+      "price": 214.7,
+      "rv20": 0.37070034353077574,
+      "sessions": 60,
+      "sigma_day": 0.03400350264474176
+    },
+    "CRWD": {
+      "last_session": "2026-11-06",
+      "price": 219.61,
+      "rv20": 0.6500713424299628,
+      "sessions": 60,
+      "sigma_day": 0.04626998885427995
+    },
+    "GOOGL": {
+      "last_session": "2026-11-06",
+      "price": 286.17,
+      "rv20": 0.5378669264121378,
+      "sessions": 60,
+      "sigma_day": 0.02280160635740953
+    },
+    "IBM": {
+      "last_session": "2026-11-06",
+      "price": 244.75,
+      "rv20": 0.27664945104085403,
+      "sessions": 60,
+      "sigma_day": 0.018664155526495703
+    },
+    "INTC": {
+      "last_session": "2026-11-06",
+      "price": 56.9,
+      "rv20": 1.385951685636018,
+      "sessions": 60,
+      "sigma_day": 0.06086328536930271
+    },
+    "LLY": {
+      "last_session": "2026-11-06",
+      "price": 1366.63,
+      "rv20": 0.3824054314414452,
+      "sessions": 60,
+      "sigma_day": 0.019425899297436173
+    },
+    "META": {
+      "last_session": "2026-11-06",
+      "price": 615.06,
+      "rv20": 0.41442882612174636,
+      "sessions": 60,
+      "sigma_day": 0.027893425923557705
+    },
+    "MRVL": {
+      "last_session": "2026-11-06",
+      "price": 138.45,
+      "rv20": 1.115190050090723,
+      "sessions": 60,
+      "sigma_day": 0.056145868496474516
+    },
+    "MSFT": {
+      "last_session": "2026-11-06",
+      "price": 534.02,
+      "rv20": 0.3507472068173965,
+      "sessions": 60,
+      "sigma_day": 0.016964999161385767
+    },
+    "MSTR": {
+      "last_session": "2026-11-06",
+      "price": 127.94,
+      "rv20": 0.7980786050093925,
+      "sessions": 60,
+      "sigma_day": 0.055962491972209545
+    },
+    "MU": {
+      "last_session": "2026-11-06",
+      "price": 694.19,
+      "rv20": 0.9278819382517518,
+      "sessions": 60,
+      "sigma_day": 0.043106613884469056
+    },
+    "NOW": {
+      "last_session": "2026-11-06",
+      "price": 101.91,
+      "rv20": 1.2024244476308703,
+      "sessions": 60,
+      "sigma_day": 0.051490464487384716
+    },
+    "NVDA": {
+      "last_session": "2026-11-06",
+      "price": 187.5,
+      "rv20": 0.47722518320861634,
+      "sessions": 60,
+      "sigma_day": 0.025283915390049653
+    },
+    "ORCL": {
+      "last_session": "2026-11-06",
+      "price": 114.96,
+      "rv20": 0.7953804796761663,
+      "sessions": 60,
+      "sigma_day": 0.03769623106739674
+    },
+    "PLTR": {
+      "last_session": "2026-11-06",
+      "price": 161.11,
+      "rv20": 0.5946383758047306,
+      "sessions": 60,
+      "sigma_day": 0.031278612594611246
+    },
+    "QCOM": {
+      "last_session": "2026-11-06",
+      "price": 165.56,
+      "rv20": 0.6930957426076046,
+      "sessions": 60,
+      "sigma_day": 0.033346369037876654
+    },
+    "QQQ": {
+      "last_session": "2026-11-06",
+      "price": 658.61,
+      "rv20": 0.3259860691505288,
+      "sessions": 60,
+      "sigma_day": 0.014155252595252505
+    },
+    "SNDK": {
+      "last_session": "2026-11-06",
+      "price": 821.3,
+      "rv20": 1.2094413694230415,
+      "sessions": 60,
+      "sigma_day": 0.058976079043958296
+    },
+    "SPX": {
+      "last_session": "2026-11-06",
+      "price": 7374.85,
+      "rv20": 0.19956650743601942,
+      "sessions": 60,
+      "sigma_day": 0.008704753267670602
+    },
+    "SPY": {
+      "last_session": "2026-11-06",
+      "price": 737.95,
+      "rv20": 0.20309146994830748,
+      "sessions": 60,
+      "sigma_day": 0.00879150607173857
+    },
+    "TSLA": {
+      "last_session": "2026-11-06",
+      "price": 360.63,
+      "rv20": 0.5899272940255439,
+      "sessions": 60,
+      "sigma_day": 0.02998992431514013
+    },
+    "VIX": {
+      "last_session": "2026-11-06",
+      "price": 25.56,
+      "rv20": 2.3421910356674487,
+      "sessions": 60,
+      "sigma_day": 0.09622020867354679
+    }
+  }
+}

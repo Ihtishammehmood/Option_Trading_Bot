@@ -1,0 +1,7 @@
+👀 <b>WATCH | {symbol} {right_en}</b> | Score {score}/100 ({grade})
+Setup: {setup_en} ({setup_tf}) | Level {level}
+Waiting for: {missing_en}
+________________
+👀 <b>مراقبة | {symbol} {right_ar}</b> | التقييم {score}/100 ({grade})
+الإعداد: {setup_ar} ({setup_tf}) | المستوى {level}
+بانتظار: {missing_ar}

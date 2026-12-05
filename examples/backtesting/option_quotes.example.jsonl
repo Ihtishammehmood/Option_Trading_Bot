@@ -1,0 +1,8 @@
+{"candidate_id":"DEMO-AAPL-0DTE","timestamp":"2026-12-04T10:00:00-05:00","provider_quote_time":"2026-12-04T10:00:00-05:00","bid":2.00,"ask":2.10,"underlying_close":100.0}
+{"candidate_id":"DEMO-AAPL-0DTE","timestamp":"2026-12-04T10:01:00-05:00","provider_quote_time":"2026-12-04T10:01:00-05:00","bid":1.40,"ask":1.50,"underlying_close":100.2}
+{"candidate_id":"DEMO-MSFT-1D","timestamp":"2026-12-07T10:00:00-05:00","provider_quote_time":"2026-12-07T10:00:00-05:00","bid":1.95,"ask":2.05,"underlying_close":100.0}
+{"candidate_id":"DEMO-MSFT-1D","timestamp":"2026-12-07T10:01:00-05:00","provider_quote_time":"2026-12-07T10:01:00-05:00","bid":3.10,"ask":3.20,"underlying_close":99.0}
+{"candidate_id":"DEMO-NVDA-1W","timestamp":"2026-12-04T10:00:00-05:00","provider_quote_time":"2026-12-04T10:00:00-05:00","bid":0.95,"ask":1.00,"underlying_close":180.0}
+{"candidate_id":"DEMO-NVDA-1W","timestamp":"2026-12-04T10:01:00-05:00","provider_quote_time":"2026-12-04T10:01:00-05:00","bid":3.10,"ask":3.20,"underlying_close":181.0}
+{"candidate_id":"DEMO-SPY-1M","timestamp":"2026-12-04T10:00:00-05:00","provider_quote_time":"2026-12-04T10:00:00-05:00","bid":1.90,"ask":2.00,"underlying_close":600.0}
+{"candidate_id":"DEMO-SPY-1M","timestamp":"2026-12-04T10:01:00-05:00","provider_quote_time":"2026-12-04T10:01:00-05:00","bid":1.20,"ask":1.30,"underlying_close":604.0}

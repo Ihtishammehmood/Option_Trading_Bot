@@ -1,0 +1,2 @@
+🏁 <b>{symbol} target 2 reached</b> ({goal2}). Signal closed. Contract {opt_mid} ({opt_change}).
+🏁 <b>تحقق الهدف الثاني لـ {symbol}</b> ({goal2}). تم إغلاق الإشارة. سعر العقد {opt_mid} ({opt_change}).

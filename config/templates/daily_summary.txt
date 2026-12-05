@@ -1,0 +1,6 @@
+📋 <b>{bot_name} | Daily summary {date_iso}</b>
+Alerts: {alerts} | Triggered: {triggered} | Target 1: {t1} | Target 2: {t2} | Invalidated: {invalidated} | Expired: {expired} | Time stop: {timeout}
+{lines}
+________________
+📋 <b>ملخص اليوم {date_iso}</b>
+التنبيهات: {alerts} | تفعلت: {triggered} | الهدف الأول: {t1} | الهدف الثاني: {t2} | ألغيت: {invalidated} | انتهت صلاحيتها: {expired} | وقف زمني: {timeout}

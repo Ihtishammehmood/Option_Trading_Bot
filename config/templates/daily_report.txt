@@ -1,0 +1,5 @@
+📊 <b>Daily Options Report</b> | {date_iso}
+{wins}W / {losses}L · Won {won} · Lost {lost} · <b>Net {net}</b>{open_en}
+
+📊 <b>التقرير اليومي للخيارات</b> | {date_ar}
+{wins} فوز / {losses} خسارة · الربح {won} · الخسارة {lost} · <b>الصافي {net}</b>{open_ar}

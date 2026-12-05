@@ -1,0 +1,32 @@
+type,symbol,date,time_et,timing,status,source,fetched_at,note
+EARNINGS,GOOGL,2026-10-28,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,MSFT,2026-10-28,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,NOW,2026-10-28,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+FOMC,,2026-10-28,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+EARNINGS,AMZN,2026-10-29,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,INTC,2026-10-29,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,LLY,2026-10-29,,bmo,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,MSTR,2026-10-29,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,SNDK,2026-10-29,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,AAPL,2026-11-02,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,PLTR,2026-11-02,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,AMD,2026-11-03,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,QCOM,2026-11-04,,amc,confirmed,nasdaq.com,2026-10-24 08:00,
+CPI,,2026-11-10,08:30,bmo,confirmed,bls.gov ics,2026-10-24 08:00,Consumer Price Index
+EARNINGS,NVDA,2026-11-17,,unknown,estimated,yfinance,2026-10-24 08:00,
+EARNINGS,CRWD,2026-12-01,,unknown,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,MRVL,2026-12-01,,unknown,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,CRM,2026-12-02,,unknown,confirmed,nasdaq.com,2026-10-24 08:00,
+EARNINGS,AVGO,2026-12-09,,unknown,estimated,yfinance,2026-10-24 08:00,
+FOMC,,2026-12-09,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+CPI,,2026-12-10,08:30,bmo,confirmed,bls.gov ics,2026-10-24 08:00,Consumer Price Index
+EARNINGS,ORCL,2026-12-14,,unknown,estimated,yfinance,2026-10-24 08:00,
+EARNINGS,MU,2026-12-23,,unknown,estimated,yfinance,2026-10-24 08:00,
+FOMC,,2027-01-27,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-03-17,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-04-28,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-06-09,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-07-28,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-09-15,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-10-27,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision
+FOMC,,2027-12-08,14:00,intraday,confirmed,federalreserve.gov calendar (cfg),2026-10-24 08:00,FOMC decision

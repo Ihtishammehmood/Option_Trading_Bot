@@ -1,0 +1,2 @@
+🎯 <b>{symbol} target 1 reached</b> ({goal1}). Contract {opt_mid} ({opt_change}).
+🎯 <b>تحقق الهدف الأول لـ {symbol}</b> ({goal1}). سعر العقد {opt_mid} ({opt_change}).

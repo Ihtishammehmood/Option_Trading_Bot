@@ -1,0 +1,11 @@
+⚠️ <b>{symbol} {strike} PUT assigned</b>
+The put expired in the money, so the shares are assigned at {strike}.
+Credit kept ${credit}. Underlying {underlying}.
+👉 Per the strategy: CLOSE THE SHARES AT THE NEXT OPEN.
+🧪 FORWARD TEST.
+________________
+⚠️ <b>تم إسناد {symbol} {strike} PUT</b>
+انتهى الخيار داخل المال، لذا تُسند الأسهم عند {strike}.
+العلاوة المحتفظ بها ${credit}. الأصل {underlying}.
+👉 وفق الاستراتيجية: أغلق الأسهم عند الافتتاح التالي.
+🧪 اختبار مستقبلي.

@@ -1,0 +1,427 @@
+{
+  "ar_join": "، ",
+  "right": {
+    "CALL": {
+      "en": "CALL",
+      "ar": "خيار شراء",
+      "emoji": "🟢",
+      "trend": "📈"
+    },
+    "PUT": {
+      "en": "PUT",
+      "ar": "خيار بيع",
+      "emoji": "🔴",
+      "trend": "📉"
+    }
+  },
+  "grade_label": {
+    "A+": {
+      "en": "Exceptional trade",
+      "ar": "صفقة استثنائية",
+      "emoji": "💎"
+    },
+    "A": {
+      "en": "Strong trade",
+      "ar": "صفقة قوية",
+      "emoji": "🔥"
+    },
+    "B+": {
+      "en": "Good trade",
+      "ar": "صفقة جيدة",
+      "emoji": "✅"
+    },
+    "other": {
+      "en": "Trade",
+      "ar": "صفقة",
+      "emoji": "📌"
+    }
+  },
+  "cross": {
+    "CALL": {
+      "en": "above",
+      "ar": "فوق",
+      "back_en": "below",
+      "back_ar": "تحت"
+    },
+    "PUT": {
+      "en": "below",
+      "ar": "تحت",
+      "back_en": "above",
+      "back_ar": "فوق"
+    }
+  },
+  "bias": {
+    "1": {
+      "en": "Bullish",
+      "ar": "صاعد"
+    },
+    "-1": {
+      "en": "Bearish",
+      "ar": "هابط"
+    },
+    "0": {
+      "en": "Neutral",
+      "ar": "محايد"
+    }
+  },
+  "trade_type": {
+    "short_momentum": {
+      "en": "Short momentum",
+      "ar": "زخم قصير"
+    },
+    "swing": {
+      "en": "Swing",
+      "ar": "سوينغ"
+    },
+    "position": {
+      "en": "Position",
+      "ar": "مركز"
+    },
+    "zero_dte": {
+      "en": "0DTE",
+      "ar": "عقد يومي 0DTE"
+    },
+    "speculative": {
+      "en": "Speculative",
+      "ar": "مضاربة"
+    }
+  },
+  "engine": {
+    "E1": {
+      "en": "Trend and relative strength",
+      "ar": "الاتجاه والقوة النسبية"
+    },
+    "E2": {
+      "en": "Breakout and breakdown",
+      "ar": "الاختراق والكسر"
+    },
+    "E3": {
+      "en": "Rebound and reversal",
+      "ar": "الارتداد والانعكاس"
+    },
+    "E4": {
+      "en": "Volume and compression",
+      "ar": "الحجم والانضغاط"
+    },
+    "E5": {
+      "en": "Options flow",
+      "ar": "تدفق الأوبشن"
+    }
+  },
+  "filter_ar_15m": [
+    "على الساعة",
+    "على 15 دقيقة"
+  ],
+  "filter_ar_intraday": {
+    "7": "اختراق مقاومة أفقية على الساعة",
+    "16": "كسر دعم أفقي على الساعة"
+  },
+  "stop_tf": {
+    "5m": {
+      "en": "5-minute",
+      "ar": "5 دقائق"
+    },
+    "15m": {
+      "en": "15-minute",
+      "ar": "15 دقيقة"
+    }
+  },
+  "filter_ar": {
+    "1": "سهم يتفوق على المؤشرات",
+    "2": "اختراق خط الترند اليومي",
+    "3": "اختراق مقاومة مائلة",
+    "4": "اختراق مثلث صاعد يومي",
+    "5": "اختراق قمة جديدة",
+    "6": "انطلاقة يومية صاعدة",
+    "7": "اختراق مقاومة يومية",
+    "8": "اختراق المقاومة الثانية",
+    "9": "اختراقات ممتازة",
+    "10": "اختراق متوسط 200 يوم",
+    "11": "عند خط الترند السفلي",
+    "12": "عند خط الترند العلوي",
+    "13": "عند مقاومة يومية",
+    "14": "إعادة اختبار الترند العلوي",
+    "15": "كسر خط الترند اليومي",
+    "16": "كسر دعم يومي",
+    "17": "كسر دعم مائل",
+    "18": "كسر مثلث يومي",
+    "19": "ارتداد من الترند اليومي",
+    "20": "كوب وعروة",
+    "21": "سهم أخضر مع حجم متزايد",
+    "22": "ارتفاع السعر والحجم",
+    "23": "حجم يومي مرتفع",
+    "24": "حجم ساعة أخضر مرتفع",
+    "25": "انضغاط سعري يومي",
+    "26": "انفجار صاعد على الساعة",
+    "27": "انفجار هابط على الساعة",
+    "28": "ارتداد على الساعة",
+    "29": "انعكاس هابط على الساعة",
+    "30": "ارتداد مركب",
+    "31": "شراء بعد هبوط قوي",
+    "32": "تضاعف عقود الأوبشن",
+    "33": "فلاتر الكول",
+    "34": "فلتر توقع الحركة القوية",
+    "35": "التقاطع الذهبي",
+    "36": "تقاطع الموت",
+    "37": "تقاطع صاعد للمتوسطات السريعة",
+    "38": "تقاطع هابط للمتوسطات السريعة",
+    "39": "اختراق متوسط 20 مع RSI فوق 50",
+    "41": "كسر متوسط 200 يوم",
+    "42": "كسر متوسط 20 مع RSI تحت 50",
+    "43": "إعادة اختبار فاشلة للمقاومة",
+    "44": "انعكاس من الترند اليومي الهابط",
+    "45": "سهم أحمر مع حجم متزايد",
+    "46": "هبوط السعر مع ارتفاع الحجم",
+    "47": "حجم ساعة أحمر مرتفع"
+  },
+  "evidence": {
+    "rvol": {
+      "en": "{x}x relative volume",
+      "ar": "حجم {x} ضعف المعتاد"
+    },
+    "ask_side": {
+      "en": "{x}% of premium at the ask",
+      "ar": "{x}% من السيولة عند العرض"
+    },
+    "sweeps": {
+      "en": "{x} sweeps",
+      "ar": "{x} عمليات سويب"
+    },
+    "voloi": {
+      "en": "{x} contracts with volume above open interest",
+      "ar": "{x} عقود حجمها أعلى من العقود المفتوحة"
+    },
+    "vol_avg": {
+      "en": "option volume {x}x the 5-day average",
+      "ar": "حجم الأوبشن {x} ضعف متوسط 5 أيام"
+    },
+    "market": {
+      "en": "{x} market",
+      "ar": "السوق {x}"
+    },
+    "vwap_CALL": {
+      "en": "price above VWAP",
+      "ar": "السعر فوق VWAP"
+    },
+    "vwap_PUT": {
+      "en": "price below VWAP",
+      "ar": "السعر تحت VWAP"
+    }
+  },
+  "market": {
+    "TREND_UP": {
+      "en": "rising",
+      "ar": "صاعد"
+    },
+    "TREND_DOWN": {
+      "en": "falling",
+      "ar": "هابط"
+    },
+    "RANGE": {
+      "en": "ranging",
+      "ar": "عرضي"
+    },
+    "EXPANSION": {
+      "en": "volatile",
+      "ar": "متذبذب"
+    },
+    "MIXED": {
+      "en": "mixed",
+      "ar": "مختلط"
+    }
+  },
+  "why": {
+    "en": "highest open interest and volume in the {tt} band (DTE {dte}, delta {delta}) with the tightest spread ({spread}%)",
+    "ar": "أعلى عقود مفتوحة وحجم ضمن نطاق {tt} (الأيام {dte}، دلتا {delta}) مع أضيق فارق ({spread}%)"
+  },
+  "missing": {
+    "trigger": {
+      "en": "a 15m close beyond the level",
+      "ar": "إغلاق شمعة 15m بعد المستوى"
+    },
+    "flow": {
+      "en": "options flow confirmation",
+      "ar": "تأكيد من تدفق الأوبشن"
+    },
+    "score": {
+      "en": "a score of 80 or more",
+      "ar": "تقييم 80 فأكثر"
+    },
+    "spread": {
+      "en": "a tighter spread",
+      "ar": "فارق أضيق"
+    },
+    "provisional": {
+      "en": "the setup candle to close beyond the level",
+      "ar": "إغلاق شمعة الإعداد بعد المستوى"
+    }
+  },
+  "underlying": {
+    "IND": {
+      "en": "Index",
+      "ar": "للمؤشر"
+    },
+    "other": {
+      "en": "Stock",
+      "ar": "للسهم"
+    }
+  },
+  "card": {
+    "entry_en": "ENTRY PRICE"
+  },
+  "report": {
+    "daily_title_en": "DAILY OPTIONS REPORT",
+    "daily_title_ar": "التقرير اليومي للخيارات",
+    "weekly_title_en": "WEEKLY OPTIONS REPORT",
+    "weekly_title_ar": "التقرير الأسبوعي للخيارات",
+    "arrow": "→",
+    "dot": "·",
+    "win_en": "WIN",
+    "win_ar": "فوز",
+    "loss_en": "LOSS",
+    "loss_ar": "خسارة",
+    "open_en": "OPEN",
+    "open_ar": "مفتوحة",
+    "trades_en": "TRADES",
+    "trades_ar": "الصفقات",
+    "win_rate_en": "WIN RATE",
+    "win_rate_ar": "نسبة الفوز",
+    "won_en": "WON",
+    "won_ar": "الربح",
+    "lost_en": "LOST",
+    "lost_ar": "الخسارة",
+    "net_en": "NET",
+    "net_ar": "الصافي",
+    "trade_word": "trade",
+    "trades_word": "trades",
+    "no_trades_en": "No closed trades",
+    "open_caption_en": " · Open {n}",
+    "open_caption_ar": " · مفتوحة {n}",
+    "days_en": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "days_ar": [
+      "الإثنين",
+      "الثلاثاء",
+      "الأربعاء",
+      "الخميس",
+      "الجمعة",
+      "السبت",
+      "الأحد"
+    ],
+    "months_ar": [
+      "يناير",
+      "فبراير",
+      "مارس",
+      "أبريل",
+      "مايو",
+      "يونيو",
+      "يوليو",
+      "أغسطس",
+      "سبتمبر",
+      "أكتوبر",
+      "نوفمبر",
+      "ديسمبر"
+    ]
+  },
+  "notes": {
+    "disclaimer_en": "⚖️ Disclaimer:\nThese signals are for educational and market-following purposes only, not an investment recommendation or an invitation to buy or sell. Securing profits at +25% is advised; the trading decision and risk management remain the trader's sole responsibility.",
+    "disclaimer_ar": "⚖️ إخلاء المسؤولية:\nهذه الإشارات لأغراض تعليمية ومتابعة السوق فقط، ولا تُعد توصية استثمارية أو دعوة للبيع أو الشراء. يُنصح بتأمين الأرباح عند وصول الربح إلى +25٪، ويبقى قرار التداول وإدارة المخاطر مسؤولية المتداول وحده.",
+    "disclaimer_0dte_en": "⚖️ Disclaimer:\nEducational and market-following only, not investment advice. 0DTE contracts are high risk and can lose their full value today. Securing profits at +25% is advised; decisions and risk are the trader's sole responsibility.",
+    "disclaimer_0dte_ar": "⚖️ إخلاء المسؤولية:\nلأغراض تعليمية ومتابعة السوق فقط، ولا تُعد توصية استثمارية. العقود اليومية (0DTE) عالية المخاطرة وقد تفقد كامل قيمتها اليوم. يُنصح بتأمين الأرباح عند +25٪، والقرار والمخاطرة مسؤولية المتداول وحده.",
+    "expiry_today_en": " (expires today)",
+    "expiry_today_ar": " (ينتهي اليوم)"
+  },
+  "late_note": {
+    "en": " ⚠️ price already past entry, don't chase",
+    "ar": " ⚠️ السعر تجاوز سعر الدخول — لا تطارد السعر"
+  },
+  "menu_head": {
+    "en": "📋 Ways to take this trade:",
+    "ar": "📋 طرق تنفيذ هذه الصفقة:"
+  },
+  "menu_bucket": {
+    "zero_dte": {
+      "en": "same-day",
+      "ar": "نفس اليوم"
+    },
+    "weekly": {
+      "en": "weekly",
+      "ar": "أسبوعي"
+    },
+    "monthly": {
+      "en": "monthly",
+      "ar": "شهري"
+    }
+  },
+  "menu_delta": {
+    "itm": {
+      "en": "ITM",
+      "ar": "داخل المال"
+    },
+    "atm": {
+      "en": "ATM",
+      "ar": "عند المال"
+    },
+    "otm": {
+      "en": "OTM",
+      "ar": "خارج المال"
+    }
+  },
+  "menu_strike": {
+    "en": "strike",
+    "ar": "التنفيذ"
+  },
+  "menu_delta_short": {
+    "en": "delta",
+    "ar": "دلتا"
+  },
+  "menu_spread": {
+    "en": "spread",
+    "ar": "الفارق"
+  },
+  "risk_card": {
+    "head": {
+      "en": "📊 Strategy risk cards",
+      "ar": "📊 بطاقات مخاطر الاستراتيجيات"
+    },
+    "prefix": {
+      "en": "•",
+      "ar": "•"
+    },
+    "grade": {
+      "en": "grade",
+      "ar": "التقييم"
+    },
+    "trades": {
+      "en": "trades",
+      "ar": "الصفقات"
+    },
+    "win": {
+      "en": "win rate",
+      "ar": "نسبة النجاح"
+    },
+    "mean": {
+      "en": "mean",
+      "ar": "المتوسط"
+    },
+    "worst": {
+      "en": "worst",
+      "ar": "الأسوأ"
+    },
+    "status": {
+      "en": "status",
+      "ar": "الحالة"
+    },
+    "asof": {
+      "en": "as of",
+      "ar": "حتى"
+    }
+  }
+}

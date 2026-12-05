@@ -1,0 +1,6 @@
+🧪 <b>Technical setup | {symbol} {right_en}</b>
+{setup_en} ({setup_tf}) | Level {level} | Price {price}
+Axes: {bull} up / {bear} down | {axes_en}
+________________
+🧪 <b>إعداد فني | {symbol} {right_ar}</b>
+{setup_ar} ({setup_tf}) | المستوى {level} | السعر {price}

@@ -1,0 +1,2 @@
+🛡 <b>{symbol} stop hit</b>: the contract closed the {stop_tf_en} bar at {opt_mid} ({opt_change}), at or below the stop ${opt_stop}. Signal closed.
+🛡 <b>تفعّل وقف الخسارة لـ {symbol}</b>: أغلق العقد شمعة {stop_tf_ar} عند {opt_mid} ({opt_change})، عند الوقف ${opt_stop} أو أقل. تم إغلاق الإشارة.

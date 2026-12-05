@@ -1,0 +1,22 @@
+💵 <b>CASH-SECURED PUT | {symbol}</b> 🟡
+<b>SELL {symbol} {strike} PUT</b>
+📅 Expiry: {expiry} ({dte} days)
+💰 Credit received: ${credit} (${credit_total} per contract)
+🔒 Cash to set aside: ${cash}
+📈 Yield on cash: {yield_pct}% | delta {delta} | IV rank {iv_rank}
+🎯 Buy back at: ${take_profit} ({take_profit_pct}% of the credit)
+⚖️ Break-even: ${breakeven}
+⚠️ This is a SELL. You receive the credit and must hold ${cash} in cash. If the price closes below
+{strike} at expiry you are assigned the shares.
+🧪 FORWARD TEST - not a subscriber signal.
+________________
+💵 <b>بيع خيار بيع مغطى نقدياً | {symbol}</b> 🟡
+<b>بيع {symbol} {strike} PUT</b>
+📅 تاريخ الانتهاء: {expiry} ({dte} يوم)
+💰 العلاوة المستلمة: ${credit} (${credit_total} للعقد)
+🔒 النقد المطلوب حجزه: ${cash}
+📈 العائد على النقد: {yield_pct}% | دلتا {delta} | IV rank {iv_rank}
+🎯 الشراء للإغلاق عند: ${take_profit} ({take_profit_pct}% من العلاوة)
+⚖️ نقطة التعادل: ${breakeven}
+⚠️ هذا بيع. تستلم العلاوة ويجب الاحتفاظ بمبلغ ${cash} نقداً. إن أغلق السعر دون {strike} فستُسند إليك الأسهم.
+🧪 اختبار مستقبلي - ليس إشارة للمشتركين.

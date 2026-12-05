@@ -1,0 +1,18 @@
+# secrets
+.env
+bot/.env
+
+# runtime data
+bot/data/
+bot/logs/
+bot/outbox/
+bot/reports/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# ignore data
+data/
+requirements/

@@ -1,0 +1,2 @@
+🚀 <b>{symbol} {right_en} triggered</b>: {trigger_tf} close {cross_en} {trigger}. Price {price}. Contract {opt_mid}.
+🚀 <b>تفعيل {symbol} {right_ar}</b>: إغلاق شمعة {trigger_tf} {cross_ar} {trigger}. السعر {price}. سعر العقد {opt_mid}.
