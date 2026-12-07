@@ -65,6 +65,27 @@ WIDE_OPTIONAL_COLUMNS = {
     "p_theta",
     "p_rho",
 }
+DAILY_OPTION_COLUMNS = {
+    "trade_date",
+    "symbol",
+    "occ_symbol",
+    "expiration",
+    "dte",
+    "strike",
+    "right",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "bid",
+    "ask",
+    "underlying_open",
+    "underlying_high",
+    "underlying_low",
+    "underlying_close",
+    "underlying_volume",
+}
 WIDE_VALUE_COLUMNS = (
     "quote_unixtime",
     "expiry",
@@ -97,6 +118,11 @@ WIDE_VALUE_COLUMNS = (
 @dataclass(frozen=True)
 class _WideOptionFrame:
     ticker: str
+    frame: pd.DataFrame
+
+
+@dataclass(frozen=True)
+class _DailyOptionFrame:
     frame: pd.DataFrame
 
 
@@ -142,6 +168,7 @@ class OptionMarketRow:
 class OptionMarketData:
     rows: Tuple[OptionMarketRow, ...]
     wide_frames: Tuple[_WideOptionFrame, ...] = ()
+    daily_frames: Tuple[_DailyOptionFrame, ...] = ()
 
     @property
     def contracts(self) -> Dict[str, Tuple[OptionMarketRow, ...]]:
@@ -182,6 +209,23 @@ class OptionMarketData:
                 bid = frame[side + "_bid"]
                 ask = frame[side + "_ask"]
                 valid_nbbo_rows += int(((bid > 0) & (ask > bid)).sum())
+        for daily in self.daily_frames:
+            frame = daily.frame
+            tickers.update(frame["symbol"].unique())
+            sources.add("historical_csv")
+            row_count += len(frame)
+            contract_keys.update(
+                "%s|%s|%.3f|%s" % (symbol, expiry, strike, right)
+                for symbol, expiry, strike, right in frame[
+                    ["symbol", "expiration", "strike", "right"]
+                ].drop_duplicates().itertuples(index=False, name=None)
+            )
+            timestamps.update(
+                pd.DatetimeIndex(frame["timestamp"]).unique().to_pydatetime()
+            )
+            valid_nbbo_rows += int(
+                ((frame["bid"] > 0) & (frame["ask"] > frame["bid"])).sum()
+            )
         timestamps = sorted(timestamps)
         return {
             "rows": row_count,
@@ -258,7 +302,90 @@ class OptionMarketData:
                         underlying_close=_number_or_none(row.spot),
                     )
                 )
+        for daily in self.daily_frames:
+            frame = daily.frame
+            selected = frame[
+                (frame["symbol"] == ticker)
+                & (frame["expiration"] == expiration.isoformat())
+                & (frame["strike"] == float(strike))
+                & (frame["right"] == right)
+            ]
+            for row in selected.itertuples(index=False):
+                observations.append(
+                    OptionQuoteObservation(
+                        candidate_id=candidate_id,
+                        timestamp=row.timestamp.to_pydatetime(),
+                        provider_quote_time=(
+                            row.timestamp.to_pydatetime()
+                            if timestamp_is_provider_quote_time
+                            else None
+                        ),
+                        bid=_number_or_none(row.bid),
+                        ask=_number_or_none(row.ask),
+                        underlying_close=_number_or_none(row.underlying_close),
+                    )
+                )
         return tuple(sorted(observations, key=lambda row: row.timestamp))
+
+    def option_bars(self, occ_symbol):
+        """Return one contract's daily option OHLCV bars for Backtrader."""
+        contract = str(occ_symbol).strip().upper()
+        if not contract:
+            raise ValueError("occ_symbol must not be empty")
+        frames = [
+            daily.frame.loc[
+                daily.frame["occ_symbol"] == contract,
+                ["timestamp", "open", "high", "low", "close", "volume"],
+            ]
+            for daily in self.daily_frames
+        ]
+        frames = [frame for frame in frames if not frame.empty]
+        if not frames:
+            raise ValueError("no daily option bars found for %s" % contract)
+        bars = pd.concat(frames, ignore_index=True)
+        if bars["timestamp"].duplicated().any():
+            raise ValueError("duplicate daily bars found for %s" % contract)
+        bars = bars.set_index("timestamp").sort_index()
+        bars.index.name = "timestamp"
+        return bars
+
+    def underlying_bars(self, ticker):
+        """Return deduplicated daily underlying OHLCV bars from the daily options file."""
+        symbol = str(ticker).strip().upper()
+        if not symbol:
+            raise ValueError("ticker must not be empty")
+        columns = [
+            "underlying_open",
+            "underlying_high",
+            "underlying_low",
+            "underlying_close",
+            "underlying_volume",
+        ]
+        frames = [
+            daily.frame.loc[daily.frame["symbol"] == symbol, ["timestamp", *columns]]
+            for daily in self.daily_frames
+        ]
+        frames = [frame for frame in frames if not frame.empty]
+        if not frames:
+            raise ValueError("no daily underlying bars found for %s" % symbol)
+        combined = pd.concat(frames, ignore_index=True)
+        conflicts = combined.groupby("timestamp", sort=False)[columns].nunique(
+            dropna=False
+        )
+        if (conflicts > 1).any().any():
+            raise ValueError("conflicting underlying bars found for %s" % symbol)
+        bars = combined.drop_duplicates(subset=["timestamp"]).set_index("timestamp")
+        bars = bars.rename(
+            columns={
+                "underlying_open": "open",
+                "underlying_high": "high",
+                "underlying_low": "low",
+                "underlying_close": "close",
+                "underlying_volume": "volume",
+            }
+        )
+        bars.index.name = "timestamp"
+        return bars.sort_index()
 
     def _narrow_contracts(self):
         grouped = {}
@@ -466,6 +593,85 @@ def _load_wide_file(source_path, ticker):
     return _WideOptionFrame(ticker=_inferred_ticker(source_path, ticker), frame=frame)
 
 
+def _load_daily_file(source_path):
+    chunks = []
+    try:
+        reader = pd.read_csv(
+            source_path,
+            usecols=lambda column: _normalized_column(column) in DAILY_OPTION_COLUMNS,
+            dtype=str,
+            chunksize=100_000,
+        )
+        for chunk in reader:
+            normalized_columns = [_normalized_column(column) for column in chunk.columns]
+            if len(set(normalized_columns)) != len(normalized_columns):
+                raise ValueError("option CSV column names must be unique")
+            chunk.columns = normalized_columns
+            missing = sorted(DAILY_OPTION_COLUMNS - set(chunk.columns))
+            if missing:
+                raise ValueError(
+                    "daily option CSV missing required columns: %s" % ", ".join(missing)
+                )
+            trade_date = pd.to_datetime(chunk["trade_date"].str.strip(), errors="coerce")
+            expiration = pd.to_datetime(chunk["expiration"].str.strip(), errors="coerce")
+            strike = pd.to_numeric(chunk["strike"], errors="coerce")
+            if trade_date.isna().any():
+                raise ValueError("daily option CSV contains an invalid TRADE_DATE")
+            if expiration.isna().any():
+                raise ValueError("daily option CSV contains an invalid EXPIRATION")
+            if strike.isna().any() or (strike <= 0).any():
+                raise ValueError("daily option CSV contains an invalid STRIKE")
+            frame = pd.DataFrame(
+                {
+                    "trade_date": trade_date.dt.strftime("%Y-%m-%d"),
+                    "timestamp": (
+                        trade_date.dt.tz_localize(NEW_YORK) + pd.Timedelta(hours=16)
+                    ),
+                    "symbol": chunk["symbol"].str.strip().str.upper(),
+                    "occ_symbol": chunk["occ_symbol"].str.strip().str.upper(),
+                    "expiration": expiration.dt.strftime("%Y-%m-%d"),
+                    "strike": strike.to_numpy(dtype="float64"),
+                    "right": chunk["right"].map(_normalize_right).to_numpy(),
+                }
+            )
+            if (
+                frame["symbol"].isna().any()
+                or frame["occ_symbol"].isna().any()
+                or (frame["symbol"] == "").any()
+                or (frame["occ_symbol"] == "").any()
+                or (frame["symbol"] == "NAN").any()
+                or (frame["occ_symbol"] == "NAN").any()
+            ):
+                raise ValueError("daily option CSV contains an empty symbol")
+            for column in (
+                "open",
+                "high",
+                "low",
+                "close",
+                "volume",
+                "bid",
+                "ask",
+                "underlying_open",
+                "underlying_high",
+                "underlying_low",
+                "underlying_close",
+                "underlying_volume",
+            ):
+                frame[column] = pd.to_numeric(
+                    chunk[column], errors="coerce"
+                ).to_numpy(dtype="float64")
+            chunks.append(frame)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("option CSV contains no rows") from exc
+    if not chunks:
+        raise ValueError("option CSV contains no option rows")
+    frame = pd.concat(chunks, ignore_index=True, copy=False)
+    if frame.duplicated(subset=["trade_date", "occ_symbol"]).any():
+        raise ValueError("daily option CSV contains duplicate contract/date rows")
+    frame = frame.drop(columns=["trade_date"], errors="ignore")
+    return _DailyOptionFrame(frame=frame)
+
+
 def load_option_market_data(path, *, ticker=None) -> OptionMarketData:
     """Load narrow option rows or compact wide call/put chain snapshots.
 
@@ -482,6 +688,7 @@ def load_option_market_data(path, *, ticker=None) -> OptionMarketData:
         csv_files = [source_path]
     records = []
     wide_frames = []
+    daily_frames = []
     seen = set()
     for csv_file in csv_files:
         header = pd.read_csv(csv_file, nrows=0)
@@ -490,16 +697,21 @@ def load_option_market_data(path, *, ticker=None) -> OptionMarketData:
             records.extend(_load_narrow_file(csv_file, seen))
         elif WIDE_COLUMNS.issubset(columns):
             wide_frames.append(_load_wide_file(csv_file, ticker))
+        elif DAILY_OPTION_COLUMNS.issubset(columns):
+            daily_frames.append(_load_daily_file(csv_file))
         else:
-            required = REQUIRED_COLUMNS if len(columns) < len(WIDE_COLUMNS) else WIDE_COLUMNS
+            required = min(
+                (REQUIRED_COLUMNS, WIDE_COLUMNS, DAILY_OPTION_COLUMNS),
+                key=lambda schema: len(schema - columns),
+            )
             missing = sorted(required - columns)
             raise ValueError(
                 "option CSV missing required columns: %s" % ", ".join(missing)
             )
-    if not records and not wide_frames:
+    if not records and not wide_frames and not daily_frames:
         raise ValueError("option CSV contains no option rows")
     records.sort(key=lambda item: (item.timestamp, item.contract_key))
-    return OptionMarketData(tuple(records), tuple(wide_frames))
+    return OptionMarketData(tuple(records), tuple(wide_frames), tuple(daily_frames))
 
 
 def replay_candidates_from_option_data(

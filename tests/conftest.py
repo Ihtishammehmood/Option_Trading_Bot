@@ -65,12 +65,11 @@ def _stub_clock():
 
 
 def _stub_third_party():
-    """Dummy modules for the presentation and transport libraries the bot imports at module level.
+    """Dummy modules for presentation and transport libraries used by the live bot.
 
     `signals/pipeline.py` pulls the card renderer, Telegram and IBKR through its imports, none of which a unit
-    test of a pure method needs. Installing them would make the test suite depend on the whole runtime stack;
-    stubbing them keeps it to pandas and the standard library. Each stub raises if anything actually CALLS it,
-    so a test can never quietly exercise a fake transport.
+    test of a pure method needs. Each stub raises if anything actually CALLS it, so a test can never quietly
+    exercise a fake transport. Matplotlib is not stubbed because the backtest chart is tested directly.
     """
     class _Boom:
         def __init__(self, name):
@@ -83,8 +82,7 @@ def _stub_third_party():
             return _Boom("%s.%s" % (self._name, item))
 
     for name in ("arabic_reshaper", "bidi", "bidi.algorithm", "telegram", "telegram.constants",
-                 "telegram.error", "telegram.request", "ib_async", "ib_async.util", "matplotlib",
-                 "matplotlib.pyplot", "matplotlib.figure", "numba"):
+                 "telegram.error", "telegram.request", "ib_async", "ib_async.util", "numba"):
         if name in sys.modules:
             continue
         mod = types.ModuleType(name)

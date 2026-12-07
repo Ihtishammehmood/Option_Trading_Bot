@@ -89,11 +89,13 @@ data preparation step.
 ### Options quote collection and historical replay
 
 `backtesting.load_option_market_data("data")` loads and combines narrow option-chain CSV files and the bracketed
-wide format in `data/aapl_2021_2023.csv`. The narrow format includes ticker, expiry, timestamp, right, strike,
-quotes, volume, open interest, IV, spot, source, and VIX. The wide format has separate call/put quote and Greek
-columns, is stored compactly, and infers AAPL from its filename (or accepts an explicit `ticker=`). Neither format
-fills invalid/missing quotes. Both preserve timestamps as observations, not automatically as verified provider
-quote times.
+wide format in `data/aapl_2021_2023.csv`. It also supports the daily per-contract OHLCV file in
+`backtesting_data/AAPL_options_daily_backtest.csv`. Use `OptionMarketData.option_bars(occ_symbol)` to get a
+specific contract's daily option OHLCV bars for `run_backtest`. `run_backtest.py` demonstrates a daily-only proxy
+for the bot's configured daily upside-launch filter; it is not the full live strategy. The narrow format includes
+ticker, expiry, timestamp, right, strike, quotes, volume, open interest, IV, spot, source, and VIX. The wide format
+has separate call/put quote and Greek columns and is stored compactly. Missing/invalid values are not repaired.
+Historical daily timestamps are observations, not automatically verified provider quote times.
 
 `backtesting.replay_candidates` replays precomputed baseline/v2.7 candidate decisions against timestamped option
 quote observations. Use `backtesting.replay_candidates_from_option_data` to match candidate contract symbols
@@ -115,9 +117,11 @@ bucket/tier report.
 The wide AAPL dataset contains daily 16:00 New York chain snapshots across 570 trading dates (2021-01-04 through
 2023-03-31), not intraday quote paths. It can support daily-close chain lookup/mark research, but cannot verify
 5-second quote freshness, intraday stops, or intraday fills. It also lacks open interest and VIX and covers only
-AAPL. The smaller sample file has one timestamp only. Historical acceptance still requires quote data appropriate
-to the tested cadence, validated timestamp semantics, and faithfully replayed candidate decisions. The
-`wallstreet` dependency has been removed from the backtesting path.
+AAPL. The newer daily OHLCV file contains 252 trading dates and 15,204 OCC contracts from 2025-12-04 through
+2026-12-04. It enables single-contract daily-bar Backtrader experiments, but does not dynamically roll contracts
+or generate historical bot decisions. The smaller sample file has one timestamp only. Historical acceptance still
+requires quote data appropriate to the tested cadence, validated timestamp semantics, and faithfully replayed
+candidate decisions. The `wallstreet` dependency has been removed from the backtesting path.
 
 ## WSO v2.7 rollout status
 

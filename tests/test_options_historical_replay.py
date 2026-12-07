@@ -13,6 +13,8 @@ from backtesting.options_replay import (
     save_replay_report,
 )
 from backtesting.options_data import load_option_market_data, replay_candidates_from_option_data
+from backtesting.engine import BacktestConfig, BacktestStrategy, run_backtest
+from backtesting.daily_proxy import DailyUpsideLaunchOptionProxy
 from settings import ET
 
 SAME_AS_SNAPSHOT = object()
@@ -347,3 +349,70 @@ def test_wide_chain_loader_rejects_duplicate_contract_snapshots(tmp_path):
 
     with pytest.raises(ValueError, match="duplicate expiry/strike/timestamp"):
         load_option_market_data(source)
+
+
+def test_daily_options_file_loads_contract_bars_for_backtrader_and_replay(tmp_path):
+    source = tmp_path / "AAPL_options_daily_backtest.csv"
+    source.write_text(
+        "trade_date,symbol,occ_symbol,expiration,dte,strike,right,open,high,low,close,"
+        "volume,count,bid,ask,bid_size,ask_size,mid,spread,spread_pct,quote_valid,"
+        "open_interest,underlying_open,underlying_high,underlying_low,underlying_close,"
+        "underlying_volume,moneyness,last_trade\n"
+        "2025-12-04,AAPL,AAPL251219C00235000,2025-12-19,15,235,C,2,2.2,1.9,2.1,"
+        "100,10,1.95,2.05,20,20,2,0.1,0.05,1,100,280,282,279,281,1000000,1.0,"
+        "2025-12-04T15:59:00\n"
+        "2025-12-05,AAPL,AAPL251219C00235000,2025-12-19,14,235,C,2.2,2.5,2.1,2.4,"
+        "110,11,2.3,2.4,20,20,2.35,0.1,0.04,1,110,281,283,280,282,1100000,1.0,"
+        "2025-12-05T15:59:00\n"
+        "2025-12-08,AAPL,AAPL251219C00235000,2025-12-19,11,235,C,2.5,2.8,2.4,2.7,"
+        "120,12,2.6,2.7,20,20,2.65,0.1,0.04,1,120,282,284,281,283,1200000,1.0,"
+        "2025-12-08T15:59:00\n"
+        "2025-12-09,AAPL,AAPL251219C00235000,2025-12-19,10,235,C,2.7,3.0,2.6,2.9,"
+        "130,13,2.8,2.9,20,20,2.85,0.1,0.04,1,130,283,285,282,284,1300000,1.0,"
+        "2025-12-09T15:59:00\n",
+        encoding="utf-8",
+    )
+
+    market_data = load_option_market_data(source)
+    bars = market_data.option_bars("AAPL251219C00235000")
+
+    assert list(bars.columns) == ["open", "high", "low", "close", "volume"]
+    assert len(bars) == 4
+    assert bars.index[0] == datetime(
+        2025, 12, 4, 16, tzinfo=ZoneInfo("America/New_York")
+    )
+    observations = market_data.observations_for_candidate(
+        "daily",
+        "AAPL",
+        date(2025, 12, 19),
+        "CALL",
+        235,
+    )
+    assert len(observations) == 4
+    assert observations[0].provider_quote_time is None
+    assert observations[0].underlying_close == pytest.approx(281)
+    underlying = market_data.underlying_bars("AAPL")
+    assert len(underlying) == 4
+    assert underlying.iloc[0]["close"] == pytest.approx(281)
+
+    class BuyThenClose(BacktestStrategy):
+        def next(self):
+            if len(self) == 1:
+                self.buy()
+            elif len(self) == 3 and self.position:
+                self.close()
+
+    result = run_backtest(
+        bars,
+        BuyThenClose,
+        BacktestConfig(
+            initial_cash=1000,
+            commission_rate=0,
+            contract_multiplier=100,
+            stake=1,
+            max_position_pct=25,
+        ),
+        symbol="AAPL251219C00235000",
+    )
+    assert result.closed_trades == 1
+    assert result.ending_value > result.starting_cash

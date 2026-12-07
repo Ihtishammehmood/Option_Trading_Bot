@@ -101,10 +101,11 @@ for trade in result.trade_returns:
     print(trade.entry_time, trade.exit_time, trade.return_pct, trade.net_pnl)
 ```
 
-`commission_rate` is a percentage commission rate passed to Backtrader with percentage mode enabled. `stake` is
-the fixed number of units per order, and `contract_multiplier` scales the instrument's P&L. For underlying stock
-tests, a multiplier of `1.0` and a share-sized stake are typical examples. These values must match the test
-instrument; they are not portfolio-sizing recommendations.
+`commission_rate` is a percentage commission rate applied to premium notional. `stake` is the maximum units per
+order; the risk-aware sizer can choose fewer based on stop risk, the account-value allocation cap, and available
+cash. `contract_multiplier` scales contract cash cost, market value, commission, and P&L. For underlying stock
+tests, a multiplier of `1.0` and a share-sized maximum stake are typical examples. The runner's risk percentages
+are configurable assumptions, not portfolio-sizing recommendations.
 
 The runner returns `BacktestResult` with starting/ending value, total return, closed-trade count, win rate, and
 per-trade net P&L and return percentage. It does not currently return a Sharpe ratio or run parameter optimization
@@ -112,7 +113,7 @@ for you.
 
 ## 2. Run an options quote replay
 
-The project option CSV formats are loaded directly from `data/`:
+The project options CSV formats are loaded directly from a file or directory:
 
 ```python
 from datetime import date
@@ -129,6 +130,50 @@ and wide-format `*.csv` files and rejects duplicate contract/timestamp observati
 The narrow format requires `ticker`, `expiry`, `timestamp_ny`, `type`, `strike`, `last`, `bid`, `ask`, `volume`,
 `open_interest`, `iv`, `spot`, `source`, and `vix`.
 
+The daily OHLCV format in `backtesting_data/AAPL_options_daily_backtest.csv` has separate rows per OCC contract
+and trade date, with option and underlying OHLCV plus bid/ask. Run the provided bot-rule daily proxy:
+
+```powershell
+uv run python run_backtest.py
+```
+
+The runner writes `backtesting_data/AAPL260821C00310000_backtest.png`. The chart has account equity against
+starting cash, peak-to-trough drawdown, and the option close with entry/exit markers. The reusable
+`backtesting.plotting.save_backtest_plot` function can save the same view to a different path for another run.
+
+`run_backtest.py` uses `DailyUpsideLaunchOptionProxy`, a daily-bar adaptation of the bot's configured filter 06:
+the underlying bar must be green, exceed the prior high, have a range at least 1.5 ATR, close in the top 25% of
+its range, and have at least 1.5x the prior 50-day average volume. Those thresholds are read from `config/bot.cfg`.
+The signal is calculated on the completed underlying daily bar and the fixed call contract is entered at the next
+available option bar using a limit no higher than the signal bar's option close. Position size is capped by a
+2%-of-equity stop-risk budget, a 10% equity position-value cap, available cash, and the configured maximum units.
+The option stop is submitted as a Backtrader stop order using the configured ATM premium-stop percentage. The proxy
+places a 2R premium limit target using `[risk] target2_r` (this is a proxy-specific option-premium target, not the
+live bot's underlying-price target). It stops new entries after a 3% daily loss or 15% peak-to-trough account
+drawdown and closes an open position on the next available bar when one of those limits is detected. Other exits
+are the underlying invalidation, the premium stop, the 2R premium target, and the end of available contract history.
+
+These risk limits are **provisional research assumptions**, not client-approved production settings or a guarantee
+of profitability. The options contract multiplier is modeled as 100, and the configured commission rate is still an
+assumption that should be replaced with verified all-in fees. Daily bars cannot show the sequence of intraday
+prices, spreads, or NBBO fills; stop execution, session-loss detection, and account drawdown are therefore only
+daily approximations (daily loss is measured from the prior daily equity mark). A stop can fill below its trigger
+after a gap, so actual loss can exceed the sizing estimate. The limits control exposure and trading suspension,
+but cannot eliminate gaps or guarantee that a losing strategy becomes profitable.
+
+This is deliberately **not the complete live strategy**. It uses only filter 06; it skips the live multi-timeframe
+direction gate, other filters and engine consolidation, option-contract selection, Greek/OI/flow gates, scoring,
+v2.7 routing, circuit breakers, Target 2, and intraday lifecycle handling. It tests one manually selected fixed
+contract, not a rolling portfolio. The file's daily candles also do not provide intraday or verified NBBO fills.
+Treat results as an exploratory daily proxy, not a production-strategy replay or acceptance study.
+
+For custom research, `market_data.option_bars(occ_symbol)` returns one contract's daily option OHLCV and
+`market_data.underlying_bars(ticker)` returns deduplicated underlying daily OHLCV. `run_backtest` accepts extra
+feeds by name via `additional_feeds` and strategy parameters via `strategy_params`. A Backtrader strategy can use
+the option feed as `self.data` and retrieve the underlying feed by name with `self.getdatabyname(...)`. If the file
+contains zero or invalid option OHLC values, the runner rejects those bars; inspect and explicitly handle no-trade
+rows rather than treating zero option prices as executable.
+
 The wide format used by `data/aapl_2021_2023.csv` has bracketed headers such as `[QUOTE_UNIXTIME]` and separate
 `C_*`/`P_*` quote and Greek columns for each strike/expiry row. It is detected automatically; the ticker defaults
 to the filename prefix (`AAPL` here), or can be specified explicitly with
@@ -141,6 +186,12 @@ The wide source has no open-interest or VIX columns; `C_SIZE`/`P_SIZE` are quote
 not treated as such. The wide loader's `coverage()["rows"]` counts both call and put observations per source row.
 It exposes contract paths through `observations_for_candidate`; its full `.contracts` mapping is deliberately not
 materialized to avoid a large memory expansion.
+
+The daily file can also supply bid/ask observations to `replay_candidates_from_option_data`, but it records only
+one row per contract per trading date and has no explicit NBBO timestamp. The loader labels each row at 16:00 New
+York as a daily observation; it does not set `provider_quote_time` unless the caller explicitly opts in. This
+daily data cannot validate intraday quote freshness or intraday stop/fill behavior. Use it for daily-bar strategy
+research, not as evidence that the five-second live quote gate passed.
 
 To adapt a selected contract's rows to the replay API:
 

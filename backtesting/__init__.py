@@ -1,6 +1,12 @@
 """Offline Backtrader tools; this package is not part of the live bot runtime."""
 
-from backtesting.engine import BacktestConfig, BacktestResult, TradeReturn, run_backtest
+from backtesting.engine import (
+    BacktestConfig,
+    BacktestResult,
+    EquityPoint,
+    TradeReturn,
+    run_backtest,
+)
 from backtesting.options_replay import (
     OptionQuoteObservation,
     ReplayCandidate,
@@ -12,6 +18,7 @@ from backtesting.options_replay import (
     save_replay_report,
 )
 from backtesting.strategy import BacktestStrategy
+from backtesting.daily_proxy import DailyUpsideLaunchOptionProxy
 from backtesting.options_data import (
     OptionMarketData,
     OptionMarketRow,
@@ -23,6 +30,8 @@ __all__ = [
     "BacktestConfig",
     "BacktestResult",
     "BacktestStrategy",
+    "DailyUpsideLaunchOptionProxy",
+    "EquityPoint",
     "OptionQuoteObservation",
     "ReplayCandidate",
     "ReplayConfig",

@@ -1,28 +1,10 @@
 # System Prompt: Quantitative Option Trading Bot Development in Python
 
-> **Target Audience:** Autonomous AI Coding Agent (e.g., Cursor, Claude Dev, GPT-4 Code Interpreter)  
 > **Objective:** Design, architect, and implement a production-grade, event-driven Quantitative Option Trading Bot in Python based on modern quantitative finance frameworks, open-source technology stacks, and mathematical pricing models.
 
----
 
-## 1. System Architecture & Tech Stack
 
-You are tasked with building a modular, high-performance option trading bot. Your implementation must follow the layered **Open Source Quant Stack** blueprint:
 
-```
-+-------------------------------------------------------------------------------+
-| LAYER                 | RECOMMENDED OPEN-SOURCE LIBRARIES                    |
-+-------------------------------------------------------------------------------+
-| 1. Data Ingestion     | OpenBB, yfinance, ccxt, edgartools                    |
-| 2. Storage            | DuckDB, Apache Arrow / Parquet, QuestDB               |
-| 3. Compute            | Polars, pandas, NumPy, Numba                          |
-| 4. Models & Vol       | QuantLib, arch, statsmodels, PyTorch, LightGBM        |
-| 5. Backtest Engine    | NautilusTrader, LEAN (quantconnect), Zipline          |
-| 6. Portfolio & Risk   | cvxpy, skfolio, Riskfolio-Lib, PyPortfolioOpt         |
-| 7. Execution Engine   | NautilusTrader, Alpaca SDK, ib_insync (IBKR), ccxt    |
-| 8. Ops & Orchestration| Dagster / Airflow, MLflow                             |
-+-------------------------------------------------------------------------------+
-```
 
 ---
 
@@ -114,53 +96,3 @@ VOLATILITY Steady | Bear Put Spread   | Collar            | Bull Call Spread  |
    - Dynamic stop-loss & take-profit execution legs.
    - Circuit breakers for extreme VIX spikes or backwardation regimes.
 
----
-
-## 5. Software Architecture & File Layout
-
-Implement the project using standard clean code principles, Python type hints (`mypy`), asynchronous execution (`asyncio`), and `pydantic` schemas:
-
-```
-option_trading_bot/
-├── config/
-│   ├── settings.py           # Pydantic environment configurations
-│   └── strategies.yaml       # Strategy thresholds & risk parameters
-├── src/
-│   ├── data/
-│   │   ├── market_data.py    # OpenBB / yfinance async data provider
-│   │   └── storage.py        # DuckDB + Parquet storage engine
-│   ├── engine/
-│   │   ├── pricing.py        # Black-Scholes & QuantLib Greeks pricing module
-│   │   ├── volatility.py     # RV, IV, VRP, GARCH & Vol Surface models
-│   │   └── greeks.py         # Real-time Greeks aggregation engine
-│   ├── strategies/
-│   │   ├── base.py           # Abstract Base Strategy class
-│   │   ├── directional.py    # Bull/Bear spreads & naked options
-│   │   ├── volatility_strats.py # Straddles, Strangles, Calendar Spreads
-│   │   └── neutral.py        # Iron Condors, Iron Butterflies, Collars
-│   ├── execution/
-│   │   ├── broker.py         # Alpaca / IBKR / NautilusTrader interface
-│   │   └── market_impact.py  # Square-root law order execution manager
-│   ├── risk/
-│   │   ├── kelly.py          # Portfolio optimization & Kelly sizing
-│   │   └── guardrails.py     # Max drawdown, delta limit, margin checks
-│   └── utils/
-│       └── logger.py         # Structured JSON logging & alert systems
-├── tests/
-│   ├── test_pricing.py       # Unit tests for pricing formulas
-│   ├── test_volatility.py    # Unit tests for VRP & expected move
-│   └── test_strategies.py    # Unit tests for strategy build matrices
-├── requirements.txt          # Production dependencies
-└── main.py                   # Async event loop entry point
-```
-
----
-
-## 6. Implementation Checklist for Coding Agent
-
-- [ ] **Phase 1: Environment Setup:** Create `requirements.txt` with `polars`, `duckdb`, `quantlib-python`, `scipy`, `numpy`, `pandas`, `arch`, `yfinance`, `openbb`, `nautilus_trader`, `pydantic`.
-- [ ] **Phase 2: Math & Pricing Core:** Implement `src/engine/pricing.py` with Black-Scholes formula, Greeks derivation, and straddle move approximation ($0.8 S \sigma \sqrt{T}$).
-- [ ] **Phase 3: Volatility Subsystem:** Implement `src/engine/volatility.py` for Realized Vol, Implied Vol, VRP calculation, and VIX daily move estimate ($\text{VIX}/16$).
-- [ ] **Phase 4: Strategy Matrix:** Build `src/strategies/` implementing all 16 strategies with strict payoff validation and leg building specs.
-- [ ] **Phase 5: Order Execution & Risk:** Build `src/execution/broker.py` and `src/risk/guardrails.py` incorporating market impact modeling and Kelly sizing.
-- [ ] **Phase 6: Integration & Testing:** Write comprehensive unit tests in `tests/` and assemble the main event loop in `main.py`.

@@ -104,6 +104,24 @@ timestamp semantics with the data producer before using observations as executab
 
 Live option data continues to come from ThetaData as described above.
 
+### Daily option OHLCV bars
+
+`backtesting_data/AAPL_options_daily_backtest.csv` is a daily historical file with one row per trade date and OCC
+contract. It contains option OHLCV, bid/ask and sizes, open interest, underlying OHLCV, and a `last_trade` field.
+The loader supports it directly; `OptionMarketData.option_bars(occ_symbol)` returns OHLCV bars for one contract,
+ready for `backtesting.run_backtest`. The file covers 252 trading dates from 2025-12-04 through 2026-12-04 and
+15,204 OCC contracts. In the loaded rows, 211,026 have positive uncrossed bid/ask; this is a computed NBBO
+validity count, independent of the file's `quote_valid` flag.
+
+The file has daily granularity and no explicit timestamp for the bid/ask quote. Its `last_trade` field is not
+assumed to timestamp the quote. The loader labels bars/observations at 16:00 New York on `trade_date`. The
+`run_backtest.py` example applies only the bot's daily filter 06 as a proxy to one fixed contract; it omits the
+live direction gate, multi-timeframe filters, scoring, contract selection, flow, and lifecycle logic. A Backtrader
+run uses daily option OHLC candles and simulated bar fills; it does not reproduce NBBO execution, intraday stops,
+or the live five-second freshness check. Individual contracts have limited lifetimes and are not dynamically
+selected or rolled. Zero-priced/no-trade option bars are retained and rejected by the Backtrader runner rather
+than interpreted as executable prices.
+
 ## 6. Not in this package
 
 - `bot/.env` (ThetaData key, Telegram token). Template: `bot/.env.example`.
