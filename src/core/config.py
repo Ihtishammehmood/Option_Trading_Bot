@@ -1,0 +1,169 @@
+"""Typed, validated configuration loaded from YAML (single source of truth for all thresholds)."""
+from __future__ import annotations
+from pathlib import Path
+from typing import Literal
+import yaml
+from pydantic import BaseModel, Field, model_validator
+
+
+class DataConfig(BaseModel):
+    root: str = "data/offline"
+    compiled_dir_pattern: str = "{symbol}_Compiled"
+    underlying_file: str = "{symbol}_underlying_1m.parquet"
+    option_volume_file: str = "{symbol}_option_volume_1m.parquet"
+    contracts_file: str = "{symbol}_contracts.parquet"
+    bar_label: Literal["start", "end"] = "start"
+
+
+class MarketConfig(BaseModel):
+    timezone: str = "America/New_York"
+    session_open: str = "09:30"
+    session_close: str = "16:00"
+
+
+class IndicatorConfig(BaseModel):
+    ema_periods: list[int] = [9, 21, 50]
+    market_ema_periods: list[int] = [20, 50]
+    rsi_period: int = 14
+    adx_period: int = 14
+    atr_period: int = 14
+    hv_period: int = 20
+    rvol_lookback_sessions: int = 20
+    rvol_min_sessions: int = 10
+
+
+class EntryConfig(BaseModel):
+    minimum_adx: float = 20
+    bullish_rsi: float = 50
+    bearish_rsi: float = 50
+    minimum_rvol: float = 1.5
+    opening_range_minutes: int = 15
+    rvol_missing_policy: Literal["reject", "skip_check"] = "reject"
+    last_entry_time: str = "15:30"
+
+
+class StrategyConfig(BaseModel):
+    name: str
+    version: str
+    timeframes: dict[str, str]
+    indicators: IndicatorConfig = IndicatorConfig()
+    entry: EntryConfig = EntryConfig()
+
+
+class OptionsConfig(BaseModel):
+    minimum_dte: int = 7
+    maximum_dte: int = 30
+    preferred_delta: float = 0.55
+    minimum_delta: float = 0.45
+    maximum_delta: float = 0.65
+    minimum_open_interest: int = 500
+    minimum_volume: int = 100
+    maximum_spread_percentage: float = 0.10
+    maximum_quote_age_seconds: int = 5
+    # --- substitutes for fields the compiled dataset does not contain (bid/ask, open interest) ---
+    oi_filter_enabled: bool = False            # no open interest in data
+    spread_filter_enabled: bool = False        # no bid/ask in data
+    max_trade_staleness_minutes: int = 5       # stands in for quote age: last trade must be this recent
+    minimum_trade_count: int = 10              # cumulative trades today (proxy for liquidity)
+    recent_range_max_pct: float = 0.30         # (high-low)/vwap over staleness window (spread PROXY)
+    max_iv: float = 3.0
+    min_option_price: float = 0.20
+    preferred_dte: int = 14
+    ranking_weights: dict[str, float] = {"delta": 0.5, "range": 0.15, "volume": 0.2, "dte": 0.1, "iv": 0.05}
+
+    @model_validator(mode="after")
+    def _check(self):
+        if not (self.minimum_delta <= self.preferred_delta <= self.maximum_delta):
+            raise ValueError("delta bounds must satisfy min <= preferred <= max")
+        if self.minimum_dte > self.maximum_dte:
+            raise ValueError("minimum_dte > maximum_dte")
+        return self
+
+
+class RiskConfig(BaseModel):
+    risk_per_trade: float = Field(0.005, gt=0, le=0.05)
+    maximum_daily_loss: float = 0.015
+    maximum_weekly_loss: float = 0.03
+    maximum_open_risk: float = 0.02
+    maximum_positions: int = 3
+    maximum_positions_per_underlying: int = 1
+    maximum_option_loss_percentage: float = 0.30
+    first_target_r: float = 1.5
+    second_target_r: float = 2.5
+    first_target_exit_percentage: float = 0.5
+    allow_overnight: bool = False
+    stop_atr_multiple: float = 0.5
+    trail_atr_multiple: float = 1.5
+    max_holding_minutes: int = 180
+    session_cutoff_time: str = "15:55"
+    exit_on_regime_flip: bool = True
+    consecutive_loss_limit: int = 3
+    cooldown_minutes: int = 60
+    max_drawdown_threshold: float = 0.15
+    max_open_risk_per_group: float = 0.01
+    max_positions_per_group: int = 1
+    correlation_groups: dict[str, list[str]] = {}
+
+
+class ExecutionConfig(BaseModel):
+    """Bar-based fill model (dataset has trade bars only, NO quotes). Not a quote replay."""
+    entry_basis: Literal["open", "vwap", "close", "high"] = "vwap"
+    exit_basis: Literal["open", "vwap", "close", "low"] = "vwap"
+    slippage_pct: float = 0.03
+    min_slippage_abs: float = 0.02
+    commission_per_contract: float = 0.65
+    max_fill_delay_minutes: int = 5
+    mark_basis: Literal["close", "vwap"] = "close"
+
+
+class BacktestConfig(BaseModel):
+    initial_capital: float = 100000.0
+    start: str | None = None
+    end: str | None = None
+    output_dir: str = "outputs/backtests"
+    processed_dir: str = "data/processed"
+
+
+class InstrumentSpecs(BaseModel):
+    default_multiplier: int = 100          # ASSUMPTION: confirm against real contract specs
+    multiplier_overrides: dict[str, int] = {}
+    risk_free_rate: float = 0.04           # ASSUMPTION: constant rate, no curve in dataset
+    default_dividend_yield: float = 0.0    # ASSUMPTION
+    dividend_yield_overrides: dict[str, float] = {}
+    expiry_time_et: str = "16:00"
+    expiry_time_overrides: dict[str, str] = {}
+
+
+class AppConfig(BaseModel):
+    execution: ExecutionConfig = ExecutionConfig()
+    backtest: BacktestConfig = BacktestConfig()
+    specs: InstrumentSpecs = InstrumentSpecs()
+    data: DataConfig
+    market: MarketConfig
+    strategy: StrategyConfig
+    options: OptionsConfig
+    risk: RiskConfig
+    instruments: dict[str, list[str]]
+    regime_references: list[str]
+
+    @property
+    def symbols(self) -> list[str]:
+        return [s for group in self.instruments.values() for s in group]
+
+
+def _load(path: Path) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+def load_config(config_dir: str | Path = "config") -> AppConfig:
+    d = Path(config_dir)
+    settings, strat, risk, uni = (_load(d / f) for f in
+                                  ("settings.yaml", "strategy.yaml", "risk.yaml", "universe.yaml"))
+    return AppConfig(
+        data=settings["data"], market=settings["market"],
+        strategy=strat["strategy"], options=strat["options"], risk=risk["risk"],
+        instruments=uni["instruments"], regime_references=uni["regime_references"],
+        execution=settings.get("execution", {}), backtest=settings.get("backtest", {}),
+        specs=uni.get("specs", {}),
+    )

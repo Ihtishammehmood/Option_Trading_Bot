@@ -1,0 +1,27 @@
+data:
+  # Folder that contains AAPL_Compiled/, SPY_Compiled/, ... (override with --data-root)
+  root: "data/offline"
+  compiled_dir_pattern: "{symbol}_Compiled"
+  underlying_file: "{symbol}_underlying_1m.parquet"
+  option_volume_file: "{symbol}_option_volume_1m.parquet"
+  contracts_file: "{symbol}_contracts.parquet"
+  # VERIFY with `inspect-data`: does ts_et label the bar START (09:30 = first bar) or END (09:31)?
+  bar_label: "start"
+market:
+  timezone: "America/New_York"
+  session_open: "09:30"
+  session_close: "16:00"
+backtest:
+  initial_capital: 100000
+  start: null
+  end: null
+  output_dir: "outputs/backtests"
+  processed_dir: "data/processed"
+execution:            # bar-based fill model - dataset has no bid/ask
+  entry_basis: "vwap"      # open | vwap | close | high  (price of first eligible trade bar after the signal)
+  exit_basis: "vwap"       # open | vwap | close | low
+  slippage_pct: 0.03
+  min_slippage_abs: 0.02
+  commission_per_contract: 0.65
+  max_fill_delay_minutes: 5
+  mark_basis: "close"

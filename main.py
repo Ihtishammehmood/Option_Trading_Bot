@@ -1,5 +1,5 @@
 def main():
-    print("Hello from option-trading-bot!")
+    print("Hello from option-bot-new!")
 
 
 if __name__ == "__main__":

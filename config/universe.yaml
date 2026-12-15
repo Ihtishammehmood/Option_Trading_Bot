@@ -1,0 +1,13 @@
+instruments:
+  equities: [NVDA, AAPL, MSFT, GOOGL, AMD, AVGO, MU, CRM, CRWD, META, MSTR, PLTR, AMZN, INTC, TSLA]
+  etfs: [SPY, QQQ]
+  indices: [SPX]
+regime_references: [SPY, QQQ]
+specs:
+  default_multiplier: 100      # ASSUMPTION - verify; SPX is also 100 but cash-settled European
+  multiplier_overrides: {}
+  risk_free_rate: 0.04         # ASSUMPTION - set to the rate for your backtest period
+  default_dividend_yield: 0.0  # ASSUMPTION
+  dividend_yield_overrides: {SPY: 0.012, QQQ: 0.006, AAPL: 0.004, MSFT: 0.007}
+  expiry_time_et: "16:00"
+  expiry_time_overrides: {}

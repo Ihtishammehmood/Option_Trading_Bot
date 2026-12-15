@@ -1,0 +1,28 @@
+risk:
+  risk_per_trade: 0.005
+  maximum_daily_loss: 0.015
+  maximum_weekly_loss: 0.03
+  maximum_open_risk: 0.02
+  maximum_positions: 3
+  maximum_positions_per_underlying: 1
+  maximum_option_loss_percentage: 0.30
+  first_target_r: 1.5
+  second_target_r: 2.5
+  first_target_exit_percentage: 0.50
+  allow_overnight: false
+  stop_atr_multiple: 0.5
+  trail_atr_multiple: 1.5
+  max_holding_minutes: 180
+  session_cutoff_time: "15:55"
+  exit_on_regime_flip: true
+  consecutive_loss_limit: 3
+  cooldown_minutes: 60
+  max_drawdown_threshold: 0.15
+  max_open_risk_per_group: 0.01
+  max_positions_per_group: 1
+  correlation_groups:
+    semis: [NVDA, AMD, AVGO, MU, INTC]
+    mega_tech: [AAPL, MSFT, GOOGL, META, AMZN]
+    software_cyber: [CRM, CRWD, PLTR]
+    broad_index: [SPX, SPY, QQQ]
+    high_beta: [TSLA, MSTR]

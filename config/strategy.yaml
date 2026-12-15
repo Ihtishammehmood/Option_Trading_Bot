@@ -1,0 +1,34 @@
+strategy:
+  name: initial_intraday_breakout
+  version: "1.0"
+  timeframes: {entry: "5min", confirmation: "15min", context: "1h"}
+  indicators:
+    ema_periods: [9, 21, 50]
+    market_ema_periods: [20, 50]
+    rsi_period: 14
+    adx_period: 14
+    atr_period: 14
+    hv_period: 20
+    rvol_lookback_sessions: 20
+    rvol_min_sessions: 10
+  entry: {minimum_adx: 20, bullish_rsi: 50, bearish_rsi: 50, minimum_rvol: 1.5, opening_range_minutes: 15, rvol_missing_policy: reject, last_entry_time: "15:30"}
+options:
+  minimum_dte: 7
+  maximum_dte: 30
+  preferred_delta: 0.55
+  minimum_delta: 0.45
+  maximum_delta: 0.65
+  minimum_open_interest: 500
+  minimum_volume: 100
+  maximum_spread_percentage: 0.10
+  maximum_quote_age_seconds: 5
+  # Substitutes for data the compiled files lack (no bid/ask, no open interest):
+  oi_filter_enabled: false
+  spread_filter_enabled: false
+  max_trade_staleness_minutes: 5
+  minimum_trade_count: 10
+  recent_range_max_pct: 0.30
+  max_iv: 3.0
+  min_option_price: 0.20
+  preferred_dte: 14
+  ranking_weights: {delta: 0.5, range: 0.15, volume: 0.2, dte: 0.1, iv: 0.05}

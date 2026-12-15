@@ -1,18 +1,10 @@
-# secrets
 .env
-bot/.env
-
-# runtime data
-bot/data/
-bot/logs/
-bot/outbox/
-bot/reports/
-
-# python
 __pycache__/
-*.pyc
-.venv/
+data/offline/
+outputs/
+*.sqlite
 
-# ignore data
+# ignore folder
 data/
-requirements/
+outputs/
+
