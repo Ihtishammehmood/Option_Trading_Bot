@@ -50,3 +50,11 @@ def test_regime_needs_both_and_neutral_on_disagreement():
     assert (compute_regime(bull, bear) == "NEUTRAL").all()
     nan = ref(np.nan, np.nan, np.nan)
     assert (compute_regime(bull, nan) == "NEUTRAL").all()
+
+
+def test_regime_filter_can_be_disabled():
+    from src.backtesting.cerebro import apply_overrides
+    cfg = apply_overrides(CFG, {"strategy.entry.regime_filter_enabled": False})
+    f = frame(2, close=[100., 102.], regime="NEUTRAL")
+    ev = evaluate_entries(f, cfg)
+    assert len(ev) == 1 and ev.iloc[0].valid and ev.iloc[0].direction == "BULLISH"

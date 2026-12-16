@@ -82,6 +82,8 @@ def prepare_data(symbols: str = typer.Option("", help="Comma list; default = uni
 @app.command("backtest")
 def backtest(start: str = typer.Option(None), end: str = typer.Option(None), symbols: str = typer.Option(""),
              data_root: str = typer.Option(None), capital: float = typer.Option(None), config_dir: str = "config",
+             regime_filter: bool = typer.Option(True, "--regime-filter/--no-regime-filter",
+                                                help="Require SPY/QQQ market regime confirmation"),
              set_: list[str] = typer.Option([], "--set", help="override, e.g. --set strategy.entry.minimum_adx=25")):
     """Run a backtest; writes a NEW run folder (never overwrites) with all CSV logs + performance report."""
     from src.backtesting.cerebro import apply_overrides, run_backtest
@@ -89,6 +91,8 @@ def backtest(start: str = typer.Option(None), end: str = typer.Option(None), sym
     ov = _parse_sets(set_)
     if capital:
         ov["backtest.initial_capital"] = capital
+    if not regime_filter:
+        ov["strategy.entry.regime_filter_enabled"] = False
     cfg = apply_overrides(cfg, ov)
     d = run_backtest(cfg, [s for s in symbols.split(",") if s] or None, start, end, data_root)
     typer.echo(f"Run complete: {d}")

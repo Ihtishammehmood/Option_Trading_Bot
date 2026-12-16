@@ -39,6 +39,7 @@ class EntryConfig(BaseModel):
     minimum_rvol: float = 1.5
     opening_range_minutes: int = 15
     rvol_missing_policy: Literal["reject", "skip_check"] = "reject"
+    regime_filter_enabled: bool = True
     last_entry_time: str = "15:30"
 
 
