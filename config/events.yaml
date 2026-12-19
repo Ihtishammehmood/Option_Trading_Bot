@@ -1,0 +1,9 @@
+# Manual event blackouts (neither ThetaData nor IBKR provides a macro/economic calendar).
+# New signals are blocked while a blackout window covers the decision time. Times are America/New_York.
+# Verify dates against official sources (federalreserve.gov FOMC calendar, bls.gov release schedule) before relying on them.
+global: []
+#  - {name: "FOMC statement", date: "2027-01-27", start: "13:30", end: "15:00"}
+#  - {name: "CPI", date: "2027-01-13", start: "08:00", end: "10:00"}
+symbols: {}
+#  NVDA:
+#    - {name: "earnings (manual)", date: "2027-02-25", start: "00:00", end: "23:59"}

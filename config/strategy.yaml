@@ -25,10 +25,10 @@ options:
   # Substitutes for data the compiled files lack (no bid/ask, no open interest):
   oi_filter_enabled: false
   spread_filter_enabled: false
-  max_trade_staleness_minutes: 2        # was 5
-  minimum_trade_count: 40               # was 10
+  max_trade_staleness_minutes: 5
+  minimum_trade_count: 10
   recent_range_max_pct: 0.30
-  max_iv: 1.5                           # was 3.0
-  min_option_price: 0.35                # was 0.20
+  max_iv: 3.0
+  min_option_price: 0.20
   preferred_dte: 14
-  ranking_weights: {delta: 0.40, range: 0.15, volume: 0.35, dte: 0.05, iv: 0.05}  # was {delta: 0.5, range: 0.15, volume: 0.2, dte: 0.1, iv: 0.05}
+  ranking_weights: {delta: 0.5, range: 0.15, volume: 0.2, dte: 0.1, iv: 0.05}

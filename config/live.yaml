@@ -1,0 +1,57 @@
+live:
+  order_execution_enabled: false     # hard-locked: validation fails if true
+  telegram_enabled: true
+  automatic_signal_delivery: true
+  notify_rejected_signals: false
+  signal_deduplication_enabled: true
+  dedupe_minutes: 120
+  signal_cooldown_minutes: 30
+  signal_validity_minutes: 30
+  data_stale_action: "halt_signals"
+  telegram_retry_attempts: 5
+  telegram_backoff_base_seconds: 2
+  telegram_backoff_max_seconds: 300
+  telegram_recovery_max_age_minutes: 30   # after a restart, queued alerts older than this are EXPIRED, not sent
+  bar_close_delay_seconds: 8
+  max_underlying_age_seconds: 120
+  trading_window_start: "09:35"   # first completed 5m bar - same as the backtest (no entries before the opening range logic allows)
+  trading_window_end: "15:30"
+  account_equity: 100000                   # used for sizing in alerts (configured, NOT a broker balance)
+  db_path: "data/live/state.sqlite"
+  bar_cache_dir: "data/live/bars"
+  warmup_days: 90
+  warmup_sessions: 30                      # history is built from ThetaData/IBKR; no offline files required
+  history_source: "auto"                   # auto = ThetaData first, IBKR fallback
+  offline_history_root: null              # optional extra history only
+  min_session_coverage: 0.90
+  use_ibkr_account: true                  # read-only NetLiquidation + positions
+  events_path: "config/events.yaml"
+  event_source_ibkr_wsh: true             # earnings via IBKR Wall Street Horizon (needs that subscription)
+  require_event_source: false
+  block_on_level_mismatch: true
+  level_mismatch_tolerance: 0.0015
+  volume_scale_policy: "auto"
+  use_provider_rate_and_dividends: true
+  reconcile_tolerance_bps: 15
+  count_signals_as_estimated_exposure: true
+  infra_event_cooldown_minutes: 15
+  message_template_path: null              # optional YAML overriding templates (see src/notifications/message_templates.py)
+  symbols: null                            # null = whole universe
+  extra_closures: []                       # e.g. ["2026-12-24"]
+  early_closes: {}                         # e.g. {"2026-11-27": "13:00"}
+  log_dir: "outputs/logs"
+  log_level: "INFO"
+  notifications:
+    approved_signal: true
+    signal_invalidated: true
+    signal_expired: false
+    risk_lockout: true
+    provider_disconnected: true
+    data_stale: true
+    startup: true
+    shutdown: true
+    daily_summary: false
+    rejected_opportunity: false
+    level_events: true
+  theta: {base_url: "http://127.0.0.1:25503", timeout_seconds: 20, max_retries: 3, strike_range: 15, max_dte: 35, history_venue: "utp_cta", rate_symbol: "SOFR"}
+  ibkr: {host: "127.0.0.1", port: 7497, client_id: 101, market_data_type: 1, connect_timeout_seconds: 15, account: null, stream_bars: true}

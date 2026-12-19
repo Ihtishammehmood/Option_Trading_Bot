@@ -39,7 +39,6 @@ class EntryConfig(BaseModel):
     minimum_rvol: float = 1.5
     opening_range_minutes: int = 15
     rvol_missing_policy: Literal["reject", "skip_check"] = "reject"
-    regime_filter_enabled: bool = True
     last_entry_time: str = "15:30"
 
 
@@ -135,7 +134,103 @@ class InstrumentSpecs(BaseModel):
     expiry_time_overrides: dict[str, str] = {}
 
 
+class ThetaConfig(BaseModel):
+    base_url: str = "http://127.0.0.1:25503"
+    timeout_seconds: float = 20.0
+    max_retries: int = 3
+    strike_range: int = 15
+    max_dte: int = 35
+    symbol_map: dict[str, str] = {}      # e.g. {"SPX": "SPXW"} if your plan lists weeklies under another root
+    retry_backoff_seconds: float = 1.0
+    history_venue: str = "utp_cta"       # consolidated (matches IBKR consolidated bars); nqb = Nasdaq Basic subset only
+    rate_symbol: str = "SOFR"
+    history_chunk_days: int = 25            # multi-day requests are limited to ~1 month
+
+
+class IBKRConfig(BaseModel):
+    host: str = "127.0.0.1"
+    port: int = 7497
+    client_id: int = 101
+    market_data_type: int = 1          # 1 live, 2 frozen, 3 delayed, 4 delayed-frozen
+    connect_timeout_seconds: float = 15.0
+    account: str | None = None            # None = first managed account
+    stream_bars: bool = True              # keepUpToDate subscriptions: no repeated historical requests (pacing-safe)
+
+
+class NotifyToggles(BaseModel):
+    approved_signal: bool = True
+    signal_invalidated: bool = True
+    signal_expired: bool = False
+    risk_lockout: bool = True
+    provider_disconnected: bool = True
+    data_stale: bool = True
+    startup: bool = True
+    shutdown: bool = True
+    daily_summary: bool = False
+    rejected_opportunity: bool = False
+    level_events: bool = True
+
+
+class LiveConfig(BaseModel):
+    order_execution_enabled: bool = False
+    telegram_enabled: bool = True
+    automatic_signal_delivery: bool = True
+    notify_rejected_signals: bool = False
+    signal_deduplication_enabled: bool = True
+    dedupe_minutes: int = 120
+    signal_cooldown_minutes: int = 30
+    signal_validity_minutes: int = 30
+    data_stale_action: Literal["halt_signals", "skip_symbol"] = "halt_signals"
+    telegram_retry_attempts: int = 5
+    telegram_backoff_base_seconds: float = 2.0
+    telegram_backoff_max_seconds: float = 300.0
+    telegram_recovery_max_age_minutes: int = 30
+    bar_close_delay_seconds: int = 8
+    max_underlying_age_seconds: int = 120
+    trading_window_start: str = "09:35"
+    trading_window_end: str = "15:30"
+    account_equity: float = 100000.0
+    db_path: str = "data/live/state.sqlite"
+    bar_cache_dir: str = "data/live/bars"
+    warmup_days: int = 90
+    reconcile_tolerance_bps: float = 15.0
+    count_signals_as_estimated_exposure: bool = True
+    infra_event_cooldown_minutes: int = 15
+    message_template_path: str | None = None
+    symbols: list[str] | None = None
+    invalidate_on_regime_change: bool = True
+    warmup_sessions: int = 30                      # completed sessions of 1m history built from ThetaData/IBKR (no offline files needed)
+    history_source: Literal["thetadata", "ibkr", "auto"] = "auto"
+    offline_history_root: str | None = None        # OPTIONAL extra history; the live bot does not depend on it
+    min_session_coverage: float = 0.90
+    use_ibkr_account: bool = True                  # read-only: NetLiquidation + positions drive risk limits
+    events_path: str | None = "config/events.yaml"
+    event_source_ibkr_wsh: bool = True
+    require_event_source: bool = False
+    block_on_level_mismatch: bool = True
+    level_mismatch_tolerance: float = 0.0015
+    volume_scale_policy: Literal["auto", "none"] = "auto"
+    use_provider_rate_and_dividends: bool = True
+    signal_quote_stale_seconds: int = 180
+    warmup_gap_source: Literal["yfinance", "ibkr"] = "yfinance"
+    max_gap_days: int = 7
+    extra_closures: list[str] = []
+    early_closes: dict[str, str] = {}
+    log_dir: str = "outputs/logs"
+    log_level: str = "INFO"
+    notifications: NotifyToggles = NotifyToggles()
+    theta: ThetaConfig = ThetaConfig()
+    ibkr: IBKRConfig = IBKRConfig()
+
+    @model_validator(mode="after")
+    def _safe(self):
+        if self.order_execution_enabled:
+            raise ValueError("order_execution_enabled must remain false: this build never places broker orders")
+        return self
+
+
 class AppConfig(BaseModel):
+    live: LiveConfig = LiveConfig()
     execution: ExecutionConfig = ExecutionConfig()
     backtest: BacktestConfig = BacktestConfig()
     specs: InstrumentSpecs = InstrumentSpecs()

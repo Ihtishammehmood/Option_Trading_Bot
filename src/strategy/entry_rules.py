@@ -47,10 +47,7 @@ def evaluate_entries(f: pd.DataFrame, cfg: AppConfig) -> pd.DataFrame:
         s = 1 if up else -1
         gates = [
             ("indicators_not_initialized", init_ok),
-        ]
-        if e.regime_filter_enabled:
-            gates.append(("regime_not_" + direction.lower(), f["regime"] == direction))
-        gates.extend([
+            ("regime_not_" + direction.lower(), f["regime"] == direction),
             ("equity_trend_not_" + direction.lower(),
              (s * (f["close_15m"] - f["ema21_15m"]) > 0) & (s * (f["close_15m"] - f["ema50_15m"]) > 0) &
              (s * (f["ema9_15m"] - f["ema21_15m"]) > 0)),
@@ -59,7 +56,7 @@ def evaluate_entries(f: pd.DataFrame, cfg: AppConfig) -> pd.DataFrame:
             ("adx_below_min", f["adx"] >= e.minimum_adx),
             (None, rvol_ok),
             ("outside_entry_window", in_window),
-        ])
+        ]
         reason = pd.Series("", index=f.index, dtype=object)
         for name, ok in gates:
             nm = name if name else rvol_reason

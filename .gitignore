@@ -3,8 +3,6 @@ __pycache__/
 data/offline/
 outputs/
 *.sqlite
-
-# ignore folder
-data/
-outputs/
-
+data/live/
+*.sqlite-wal
+*.sqlite-shm

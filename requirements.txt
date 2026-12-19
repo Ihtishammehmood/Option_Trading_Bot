@@ -1,10 +1,14 @@
-pandas>=2.2,<4
-numpy>=1.26
-scipy>=1.11
-pyarrow>=15
-pydantic>=2.6,<3
-PyYAML>=6
-typer>=0.12
-pytest>=8
-# Phase 1 (added when backtesting step starts): backtrader==1.9.78.123, matplotlib, plotly
-# Phase 2: ib_async, httpx, yfinance, python-telegram-bot
+pandas
+numpy
+scipy
+pyarrow
+pydantic
+PyYAML
+typer
+python-dateutil
+matplotlib
+backtrader
+httpx
+ib_async
+yfinance
+pytest

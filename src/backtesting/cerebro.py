@@ -41,11 +41,7 @@ def run_backtest(cfg: AppConfig, symbols: list[str] | None = None, start: str | 
                  data_root: str | None = None, out_parent: str | None = None, tag: str = "", report: bool = True) -> Path:
     symbols = symbols or cfg.symbols
     start, end = start or cfg.backtest.start, end or cfg.backtest.end
-    if start:
-        pd.Timestamp(start)
-    if end:
-        pd.Timestamp(end)
-    refs = [s for s in cfg.regime_references] if cfg.strategy.entry.regime_filter_enabled else []
+    refs = [s for s in cfg.regime_references]
     load_from = (pd.Timestamp(start) - pd.Timedelta(days=WARMUP_DAYS)) if start else None
     logger = RunLogger(out_parent or cfg.backtest.output_dir, tag)
     quality: list[dict] = []
@@ -64,7 +60,7 @@ def run_backtest(cfg: AppConfig, symbols: list[str] | None = None, start: str | 
     if missing_refs:
         for r in missing_refs:
             quality.append({"timestamp": "", "symbol": r, "issue": "regime_reference_missing_all_signals_neutral", "count": 1})
-    regime = compute_regime(feats[refs[0]], feats[refs[1]]) if (len(refs) == 2 and not missing_refs) else pd.Series(dtype=object)
+    regime = compute_regime(feats[refs[0]], feats[refs[1]]) if not missing_refs else pd.Series(dtype=object)
     traded = [s for s in symbols if s in feats]
     events, feeds = {}, {}
     for s in traded:
@@ -79,10 +75,7 @@ def run_backtest(cfg: AppConfig, symbols: list[str] | None = None, start: str | 
         for k, c in (iss["issue"].value_counts().items() if len(iss) else []):
             quality.append({"timestamp": "", "symbol": s, "issue": f"underlying:{k}", "count": int(c)})
     if not traded:
-        for q in quality:
-            logger.write("data_quality", q)
-        logger.close()
-        raise RuntimeError(f"No tradable symbols had data. See {logger.dir / 'data_quality.csv'}")
+        raise RuntimeError("No tradable symbols had data. See data_quality.csv")
     stores = {s: OptionStore(cfg, s, data_root) for s in traded}
     ctx = Context(cfg, logger, traded, stores, und_close, events, _instrument_types(cfg))
 

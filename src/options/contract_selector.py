@@ -17,6 +17,28 @@ class Selection:
     reason: str = ""
 
 
+def _rank_and_mark(snap: pd.DataFrame, elig: pd.Series, o, range_pct: pd.Series, range_norm: float) -> pd.Series:
+    """Shared ranking (backtest AND live): delta distance, liquidity-range/spread, volume, DTE preference, IV vs median.
+    Marks status SELECTED / eligible_not_best in-place and returns the best row."""
+    e = snap[elig]
+    w = o.ranking_weights
+    half = max((o.maximum_delta - o.minimum_delta) / 2, 1e-9)
+    rng = range_pct[elig] / max(range_norm, 1e-9)
+    vol_s = 1 - np.log1p(e["day_volume"]) / np.log1p(e["day_volume"].max() + 1)
+    dte_s = (e["dte"] - o.preferred_dte).abs() / max(o.maximum_dte - o.minimum_dte, 1)
+    iv_s = ((e["iv_est"] - e["iv_est"].median()) / max(e["iv_est"].median(), 1e-9)).clip(0, 1)
+    score = (w["delta"] * (e["delta_est"].abs() - o.preferred_delta).abs() / half + w["range"] * rng +
+             w["volume"] * vol_s + w["dte"] * dte_s + w["iv"] * iv_s)
+    snap["score"] = np.nan
+    snap.loc[elig, "score"] = score
+    idx = score.idxmin()
+    best = snap.loc[idx].copy()
+    snap.loc[idx, "status"] = "SELECTED"
+    snap.loc[elig & (snap["status"] == ""), "status"] = "eligible_not_best"
+    best["status"] = "SELECTED"
+    return best
+
+
 def select_contract(day: OptionDay, t: pd.Timestamp, direction: str, spot: float, underlying_1m_close: pd.Series,
                     cfg: AppConfig, symbol: str) -> Selection:
     """Pick the best CALL (bullish) / PUT (bearish) contract at decision time t.
@@ -57,18 +79,6 @@ def select_contract(day: OptionDay, t: pd.Timestamp, direction: str, spot: float
     if not elig.any():
         return Selection(None, snap, "no_eligible_contract")
 
-    e = snap[elig]
-    w = o.ranking_weights
-    half = max((o.maximum_delta - o.minimum_delta) / 2, 1e-9)
-    rng = ((e["win_high"] - e["win_low"]) / e["last_vwap"]).fillna(0) / max(o.recent_range_max_pct, 1e-9)
-    vol_s = 1 - np.log1p(e["day_volume"]) / np.log1p(e["day_volume"].max() + 1)
-    dte_s = (e["dte"] - o.preferred_dte).abs() / max(o.maximum_dte - o.minimum_dte, 1)
-    iv_s = ((e["iv_est"] - e["iv_est"].median()) / max(e["iv_est"].median(), 1e-9)).clip(0, 1)
-    score = (w["delta"] * (e["delta_est"].abs() - o.preferred_delta).abs() / half + w["range"] * rng +
-             w["volume"] * vol_s + w["dte"] * dte_s + w["iv"] * iv_s)
-    snap["score"] = np.nan
-    snap.loc[elig, "score"] = score
-    best = snap.loc[score.idxmin()]
-    snap.loc[score.idxmin(), "status"] = "SELECTED"
-    snap.loc[elig & (snap["status"] == ""), "status"] = "eligible_not_best"
+    rng_pct = ((snap["win_high"] - snap["win_low"]) / snap["last_vwap"]).fillna(0)
+    best = _rank_and_mark(snap, elig, o, rng_pct, o.recent_range_max_pct)
     return Selection(best, snap.sort_values("score"), "")
