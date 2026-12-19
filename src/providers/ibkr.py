@@ -58,12 +58,20 @@ class IBKRProvider(MarketDataProvider):
     async def healthy(self) -> bool:
         return bool(self.ib and self.ib.isConnected())
 
+    async def _require_connected(self):
+        if not await self.healthy():
+            raise ProviderUnavailable("ibkr not connected")
+
     async def _qualify(self, symbol: str):
         if symbol in self._contracts:
             return self._contracts[symbol]
+        await self._require_connected()
         from ib_async import Index, Stock
         c = Index("SPX", "CBOE") if symbol == "SPX" else Stock(symbol, "SMART", "USD")
-        res = await self.ib.qualifyContractsAsync(c)
+        try:
+            res = await self.ib.qualifyContractsAsync(c)
+        except Exception as e:
+            raise ProviderUnavailable(f"ibkr contract qualification failed for {symbol}: {e}")
         if not res or not getattr(res[0], "conId", 0):
             raise ProviderError(f"ibkr: could not qualify contract for {symbol}")
         self._contracts[symbol] = res[0]
@@ -82,8 +90,7 @@ class IBKRProvider(MarketDataProvider):
         """1-minute RTH TRADES bars labelled by bar START (ET naive). Includes the still-forming bar; callers drop bars whose end is
         in the future. With stream_bars=True a keepUpToDate subscription is opened ONCE per symbol (2 sessions of history) and kept
         current by IBKR, so steady-state cycles make no historical requests (no pacing problem)."""
-        if not await self.healthy():
-            raise ProviderUnavailable("ibkr not connected")
+        await self._require_connected()
         c = await self._qualify(symbol)
         streamable = self.cfg.stream_bars and lookback_minutes <= 2 * 390
         try:
@@ -113,8 +120,7 @@ class IBKRProvider(MarketDataProvider):
 
     async def get_account_snapshot(self) -> dict:
         """READ-ONLY account view: NetLiquidation and open OPTION positions (nothing here can trade)."""
-        if not await self.healthy():
-            raise ProviderUnavailable("ibkr not connected")
+        await self._require_connected()
         accts = list(self.ib.managedAccounts())
         acct = self.cfg.account or (accts[0] if accts else "")
         try:
@@ -141,6 +147,7 @@ class IBKRProvider(MarketDataProvider):
     async def get_earnings_dates(self, symbol: str, days_ahead: int = 3) -> list | None:
         """Upcoming earnings dates via IBKR Wall Street Horizon (needs the WSH subscription). None = source unavailable
         (never an empty list for 'unknown'), [] = source works and no earnings in the window."""
+        await self._require_connected()
         from ib_async import WshEventData
         from src.live.events import extract_earnings_dates
         c = await self._qualify(symbol)
@@ -156,8 +163,12 @@ class IBKRProvider(MarketDataProvider):
         return extract_earnings_dates(raw)
 
     async def get_underlying_last(self, symbol: str) -> Observation:
+        await self._require_connected()
         c = await self._qualify(symbol)
-        t = (await self.ib.reqTickersAsync(c))[0]
+        try:
+            t = (await self.ib.reqTickersAsync(c))[0]
+        except Exception as e:
+            raise ProviderUnavailable(f"ibkr ticker request failed for {symbol}: {e}")
         last = t.last if t.last == t.last and t.last else None
         mid = (t.bid + t.ask) / 2 if t.bid and t.ask and t.bid > 0 and t.ask > 0 else None
         price = last or mid
@@ -169,6 +180,7 @@ class IBKRProvider(MarketDataProvider):
         """Read the real multiplier from IBKR contract details (never assumed)."""
         if symbol in self._mult:
             return self._mult[symbol]
+        await self._require_connected()
         from ib_async import Option
         exp = pd.Timestamp(contract["expiration"]).strftime("%Y%m%d")
         o = Option(symbol, exp, float(contract["strike"]), "C" if contract["option_type"] == "CALL" else "P", "SMART")

@@ -8,7 +8,7 @@ from src.live.bar_store import BarStore
 from src.live.events import EventCalendar, extract_earnings_dates
 from src.providers.ibkr import IBKRProvider
 from src.providers.theta_data import ThetaDataProvider, parse_calendar
-from src.providers.base import EntitlementError
+from src.providers.base import EntitlementError, ProviderUnavailable
 
 
 def theta(handler, **kw):
@@ -125,6 +125,24 @@ def test_earnings_via_wsh_unavailable_vs_empty_vs_found():
     p.ib.wsh_json = "{}"; assert asyncio.run(p.get_earnings_dates("AAPL", 3)) == []                       # source works, nothing found
     p.ib.wsh_fail = True
     with pytest.raises(EntitlementError): asyncio.run(p.get_earnings_dates("AAPL", 3))                      # unavailable is NOT "no earnings"
+
+def test_disconnected_ibkr_raises_provider_unavailable():
+    class DisconnectedIB(FakeIB):
+        def isConnected(self): return False
+        async def qualifyContractsAsync(self, c): raise ConnectionError("Not connected")
+        async def reqTickersAsync(self, c): raise ConnectionError("Not connected")
+        async def reqContractDetailsAsync(self, c): raise ConnectionError("Not connected")
+    p = IBKRProvider(IBKRConfig(), DisconnectedIB())
+    contract = {"expiration": "2027-01-15", "strike": 250.0, "option_type": "CALL"}
+    for call in (
+        lambda: p.get_underlying_bars("AAPL", 30),
+        lambda: p.get_account_snapshot(),
+        lambda: p.get_earnings_dates("AAPL", 1),
+        lambda: p.get_underlying_last("AAPL"),
+        lambda: p.get_option_multiplier("AAPL", contract),
+    ):
+        with pytest.raises(ProviderUnavailable):
+            asyncio.run(call())
 
 # ------------------------------------------------------------------ bar store sessions, volume calibration, events
 def day_bars(day, n=390, vol=100.0):

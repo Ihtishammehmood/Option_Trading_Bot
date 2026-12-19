@@ -54,4 +54,4 @@ live:
     rejected_opportunity: false
     level_events: true
   theta: {base_url: "http://127.0.0.1:25503", timeout_seconds: 20, max_retries: 3, strike_range: 15, max_dte: 35, history_venue: "utp_cta", rate_symbol: "SOFR"}
-  ibkr: {host: "127.0.0.1", port: 7497, client_id: 101, market_data_type: 1, connect_timeout_seconds: 15, account: null, stream_bars: true}
+  ibkr: {host: "127.0.0.1", port: 7499, client_id: 101, market_data_type: 1, connect_timeout_seconds: 15, account: null, stream_bars: true}
