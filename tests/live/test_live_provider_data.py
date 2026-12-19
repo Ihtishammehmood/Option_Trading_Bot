@@ -116,3 +116,16 @@ def test_missing_greeks_fallback_uses_provider_rate_and_dividend(data, tmp_path)
     e.start(); rep = asyncio.run(e.runner.run_cycle(e.world.now)); assert len(rep.signals) == 1
     p = e.state.get_signal(rep.signals[0])["payload"]
     assert p["greeks_source"] == "ESTIMATE(BSM)" and p["rate_used"] == 0.043 and e.runner.div_yield["AAPL"] > 0 and p["ex_dividend"].startswith("YES")
+
+def test_startup_degraded_with_empty_bar_store_and_yfinance_levels(data, tmp_path):
+    from src.providers.base import ProviderUnavailable
+    e = ColdEnv(data, tmp_path)
+    async def fail_connect(): raise ProviderUnavailable("ibkr refused")
+    async def fail_bars(*a, **k): raise ProviderUnavailable("ibkr not connected")
+    async def empty_hist(*a, **k): return pd.DataFrame()
+    e.ib2.connect = fail_connect
+    e.ib2.get_underlying_bars = fail_bars
+    e.th2.get_history_bars_1m = empty_hist
+    info = e.start()
+    assert info["state"] == "DEGRADED"
+    assert info["warmup"]["AAPL"]["rows"] == 0

@@ -251,8 +251,10 @@ class LiveRunner:
                 continue
             ref = dd[dd["date"] == prev_d]
             f = self.bars.frame(sym)
+            if ref.empty or f.empty:
+                continue
             day = f[f["bar_start"].dt.normalize() == prev_d]
-            if ref.empty or day.empty:
+            if day.empty:
                 continue
             flags = reconcile_levels(float(day["high"].max()), float(day["low"].min()), float(ref["high"].iloc[0]), float(ref["low"].iloc[0]),
                                      self.live.level_mismatch_tolerance)

@@ -37,7 +37,13 @@ class BarStore:
         """Bars whose END is <= up_to (ET naive). Never exposes bars that complete after the decision boundary."""
         f = self.frames.get(symbol)
         if f is None:
-            return pd.DataFrame(columns=COLS)
+            return pd.DataFrame({
+                "symbol": pd.Series(dtype="object"),
+                "bar_start": pd.Series(dtype="datetime64[ns]"),
+                "bar_end": pd.Series(dtype="datetime64[ns]"),
+                "timestamp_utc": pd.Series(dtype="datetime64[ns, UTC]"),
+                **{c: pd.Series(dtype="float64") for c in ("open", "high", "low", "close", "volume")},
+            })
         return f if up_to is None else f[f["bar_end"] <= up_to]
 
     def seed(self, symbol: str, df: pd.DataFrame):
@@ -120,7 +126,7 @@ class BarStore:
 
     def drop_sessions(self, symbol: str, days: list) -> int:
         f = self.frames.get(symbol)
-        if f is None or not days:
+        if f is None or f.empty or not days:
             return 0
         dn = f["bar_start"].dt.normalize()
         mask = dn.isin([pd.Timestamp(d).normalize() for d in days])
