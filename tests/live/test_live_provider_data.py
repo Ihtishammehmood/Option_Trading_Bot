@@ -129,3 +129,20 @@ def test_startup_degraded_with_empty_bar_store_and_yfinance_levels(data, tmp_pat
     info = e.start()
     assert info["state"] == "DEGRADED"
     assert info["warmup"]["AAPL"]["rows"] == 0
+
+def test_spx_uses_ibkr_bars_and_spy_volume_for_vwap_and_rvol(data, tmp_path):
+    e = ColdEnv(data, tmp_path)
+    e.runner.symbols = ["SPX"]
+    spx_bars = e.world.bars["SPY"].copy()
+    spx_bars[["open", "high", "low", "close"]] *= 10.0
+    spx_bars["volume"] = 0.0
+    e.world.bars["SPX"] = spx_bars
+    info = e.start()
+    w = info["warmup"]["SPX"]
+    assert any("history_from_ibkr" in n for n in w["notes"])
+    assert w["indicators_ready"] is True
+    feat_bars = e.runner._bars_for_features("SPX")
+    assert (feat_bars["volume"] > 0).all()
+    from src.strategy.equity_analysis import build_features
+    feat = build_features(feat_bars, e.cfg)
+    assert feat["vwap"].iloc[-1] > 1000.0 and pd.notna(feat["rvol"].iloc[-1])

@@ -68,7 +68,7 @@ class IBKRProvider(MarketDataProvider):
             return self._contracts[symbol]
         await self._require_connected()
         from ib_async import Index, Stock
-        c = Index("SPX", "CBOE") if symbol == "SPX" else Stock(symbol, "SMART", "USD")
+        c = Index("SPX", "CBOE", "USD") if symbol == "SPX" else Stock(symbol, "SMART", "USD")
         try:
             res = await self.ib.qualifyContractsAsync(c)
         except Exception as e:
@@ -80,7 +80,7 @@ class IBKRProvider(MarketDataProvider):
 
     @staticmethod
     def bars_to_frame(bars) -> pd.DataFrame:
-        df = pd.DataFrame([{"date": b.date, "open": b.open, "high": b.high, "low": b.low, "close": b.close, "volume": float(b.volume)} for b in bars])
+        df = pd.DataFrame([{"date": b.date, "open": b.open, "high": b.high, "low": b.low, "close": b.close, "volume": max(float(b.volume), 0.0)} for b in bars])
         if df.empty:
             return df
         ts = pd.to_datetime(df["date"], utc=True)                        # formatDate=2 -> unambiguous UTC

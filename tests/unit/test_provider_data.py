@@ -136,6 +136,31 @@ def test_wsh_error_10276_raises_entitlement_error():
         asyncio.run(p.get_earnings_dates("AAPL", 3))
     assert p._wsh_ready is False
 
+def test_spx_ibkr_contract_and_negative_volume_clamped():
+    p = ib()
+    c = asyncio.run(p._qualify("SPX"))
+    assert c.symbol == "SPX" and c.secType == "IND" and c.exchange == "CBOE" and c.currency == "USD"
+    base = pd.Timestamp("2026-12-21 14:30", tz="UTC")
+    df = p.bars_to_frame([NS(date=base.to_pydatetime(), open=6000.0, high=6005.0, low=5998.0, close=6002.0, volume=-1)])
+    assert df["volume"].iloc[0] == 0.0
+
+def test_spx_theta_symbol_map_uses_spxw_root():
+    seen = []
+    def h(req):
+        seen.append(dict(req.url.params))
+        if req.url.path.endswith("greeks/all"):
+            return httpx.Response(200, json=[{
+                "symbol": "SPXW", "expiration": "2027-01-04", "strike": 6000.0, "right": "CALL",
+                "timestamp": "2026-12-21T10:04:59.500", "bid": 20.0, "ask": 20.5,
+                "delta": 0.55, "theta": -0.5, "vega": 1.2, "gamma": 0.01, "implied_vol": 0.18, "underlying_price": 6002.0,
+            }])
+        return httpx.Response(200, json=[])
+    async def sl(s): pass
+    t = ThetaDataProvider(ThetaConfig(symbol_map={"SPX": "SPXW"}), httpx.MockTransport(h), sleep=sl)
+    ch = asyncio.run(t.get_option_chain("SPX"))
+    assert all(p["symbol"] == "SPXW" for p in seen)
+    assert ch.iloc[0]["underlying_symbol"] == "SPX" and ch.iloc[0]["contract_id"].startswith("SPX")
+
 def test_disconnected_ibkr_raises_provider_unavailable():
     class DisconnectedIB(FakeIB):
         def isConnected(self): return False

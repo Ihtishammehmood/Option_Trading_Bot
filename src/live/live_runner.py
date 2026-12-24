@@ -191,7 +191,8 @@ class LiveRunner:
 
     # ------------------------------------------------------------------ warm-up (history comes from ThetaData/IBKR, not offline files)
     async def _fetch_history(self, sym: str, need: list, today, notes: list[str]) -> None:
-        order = {"auto": ["thetadata", "ibkr"], "thetadata": ["thetadata"], "ibkr": ["ibkr"]}[self.live.history_source]
+        auto_order = ["ibkr", "thetadata"] if sym == "SPX" else ["thetadata", "ibkr"]
+        order = {"auto": auto_order, "thetadata": ["thetadata"], "ibkr": ["ibkr"]}[self.live.history_source]
         d0, d1 = min(need), max(need)
         now_et = self.clock().tz_convert(NY).tz_localize(None)
         for src in order:
@@ -294,8 +295,17 @@ class LiveRunner:
             self.bars.save(sym)
         return out
 
+    def _bars_for_features(self, sym: str, boundary: pd.Timestamp | None = None) -> pd.DataFrame:
+        f = self.bars.frame(sym, boundary)
+        if sym == "SPX" and not f.empty and (f["volume"] <= 0).all():
+            spy = self.bars.frame("SPY", boundary)
+            if not spy.empty:
+                f = f.copy()
+                f["volume"] = f["bar_start"].map(spy.set_index("bar_start")["volume"]).fillna(0.0)
+        return f
+
     def _readiness(self, sym: str, notes: list[str]) -> dict:
-        f = self.bars.frame(sym)
+        f = self._bars_for_features(sym)
         r = {"rows": len(f), "last_bar_end": str(self.bars.last_bar_end(sym)), "notes": notes, "indicators_ready": False,
              "blocked": self.blocked.get(sym)}
         if len(f) > 500:
@@ -378,7 +388,7 @@ class LiveRunner:
         need_feats = set(self.refs) | (set(self.symbols) if can_gen else set()) | open_sigs
         for s in need_feats:
             if s in stale and s not in self.refs: continue
-            f = self.bars.frame(s, boundary)
+            f = self._bars_for_features(s, boundary)
             if len(f): feats[s] = build_features(f, self.cfg)
         if all(r in feats for r in self.refs):
             regime = compute_regime(feats[self.refs[0]], feats[self.refs[1]])
