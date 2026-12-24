@@ -10,7 +10,8 @@ from src.providers.base import EntitlementError, MarketDataProvider, Observation
 
 log = logging.getLogger("app")
 DATA_ERRORS = {354: "no market data subscription", 10089: "additional subscription required", 10167: "delayed data only",
-               162: "historical data farm issue / pacing", 200: "no security definition", 2104: "farm ok", 2106: "hmds ok", 2158: "sec-def ok"}
+               162: "historical data farm issue / pacing", 200: "no security definition", 2104: "farm ok", 2106: "hmds ok", 2158: "sec-def ok",
+               10276: "news/WSH feed not allowed"}
 
 
 class IBKRProvider(MarketDataProvider):
@@ -151,15 +152,25 @@ class IBKRProvider(MarketDataProvider):
         from ib_async import WshEventData
         from src.live.events import extract_earnings_dates
         c = await self._qualify(symbol)
+        err_idx = len(self.errors)
         try:
             if not self._wsh_ready:
-                await asyncio.wait_for(self.ib.getWshMetaDataAsync(), timeout=15); self._wsh_ready = True
+                meta = await asyncio.wait_for(self.ib.getWshMetaDataAsync(), timeout=15)
+                new_errs = [x for x in self.errors[err_idx:] if x[1] in (10276, 354, 10089)]
+                if new_errs or not meta:
+                    raise EntitlementError(f"ibkr WSH metadata unavailable: {new_errs[-1] if new_errs else 'empty response'}")
+                self._wsh_ready = True
             today = pd.Timestamp(utcnow()).tz_convert("America/New_York")
             data = WshEventData(conId=c.conId, filter=json.dumps({"wshe_ed": "true"}), startDate=today.strftime("%Y%m%d"),
                                 endDate=(today + pd.Timedelta(days=days_ahead)).strftime("%Y%m%d"), totalLimit=20)
             raw = await asyncio.wait_for(self.ib.getWshEventDataAsync(data), timeout=15)
+        except EntitlementError:
+            raise
         except Exception as e:
             raise EntitlementError(f"ibkr WSH events unavailable for {symbol}: {type(e).__name__}: {e}")
+        new_errs = [x for x in self.errors[err_idx:] if x[1] in (10276, 354, 10089)]
+        if new_errs or not raw:
+            raise EntitlementError(f"ibkr WSH events unavailable for {symbol}: {new_errs[-1] if new_errs else 'empty response'}")
         return extract_earnings_dates(raw)
 
     async def get_underlying_last(self, symbol: str) -> Observation:

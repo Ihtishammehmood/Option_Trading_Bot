@@ -126,6 +126,16 @@ def test_earnings_via_wsh_unavailable_vs_empty_vs_found():
     p.ib.wsh_fail = True
     with pytest.raises(EntitlementError): asyncio.run(p.get_earnings_dates("AAPL", 3))                      # unavailable is NOT "no earnings"
 
+def test_wsh_error_10276_raises_entitlement_error():
+    p = ib()
+    async def no_news_meta():
+        p._on_error(4, 10276, "News feed is not allowed.")
+        return ""
+    p.ib.getWshMetaDataAsync = no_news_meta
+    with pytest.raises(EntitlementError):
+        asyncio.run(p.get_earnings_dates("AAPL", 3))
+    assert p._wsh_ready is False
+
 def test_disconnected_ibkr_raises_provider_unavailable():
     class DisconnectedIB(FakeIB):
         def isConnected(self): return False

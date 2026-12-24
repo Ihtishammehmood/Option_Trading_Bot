@@ -26,7 +26,7 @@ live:
   min_session_coverage: 0.90
   use_ibkr_account: true                  # read-only NetLiquidation + positions
   events_path: "config/events.yaml"
-  event_source_ibkr_wsh: true             # earnings via IBKR Wall Street Horizon (needs that subscription)
+  event_source_ibkr_wsh: false             # earnings via IBKR Wall Street Horizon (needs that subscription)
   require_event_source: false
   block_on_level_mismatch: true
   level_mismatch_tolerance: 0.0015
