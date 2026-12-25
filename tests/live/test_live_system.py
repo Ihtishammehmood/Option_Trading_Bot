@@ -224,6 +224,22 @@ def test_target_levels_are_reported_as_observations_not_fills(env):
     lv = [m["text"] for m in env.sent if "PRICE LEVEL OBSERVED" in m["text"]]
     assert len(lv) == 1 and "not an executed trade" in lv[0] and "T1" in lv[0]
 
+def test_tp3_and_tp4_levels_are_reported_as_observations(env):
+    env.theta.dtes = (10, 21)
+    sid, sig = _signal(env)
+    p = sig["payload"]
+    assert p["tp3"] is not None and p["tp4"] is not None
+    env.world.now = env.now + pd.Timedelta(minutes=3)
+    ch = asyncio.run(env.theta.get_option_chain("AAPL"))
+    row = ch.contract_id == sig["contract_id"]
+    ch.loc[row, ["bid", "ask"]] = (p["tp3"] + p["tp4"]) / 2
+    env.runner.sigs.monitor(env.now + pd.Timedelta(minutes=3), {"AAPL": {"spot": p["underlying_price"], "regime": "BULLISH", "chain": ch}})
+    ch.loc[row, ["bid", "ask"]] = p["tp4"] + 0.5
+    env.runner.sigs.monitor(env.now + pd.Timedelta(minutes=4), {"AAPL": {"spot": p["underlying_price"], "regime": "BULLISH", "chain": ch}})
+    env.world.now = env.now + pd.Timedelta(minutes=4); env.deliver()
+    lv = [m["text"] for m in env.sent if "PRICE LEVEL OBSERVED" in m["text"]]
+    assert any("T3 level observed" in t for t in lv) and any("T4 level observed" in t for t in lv)
+
 # ---------------------------------------------------------------- hard guarantees
 def test_no_order_placement_code_exists_anywhere():
     bad = re.compile(r"placeOrder|cancelOrder|modifyOrder|reqGlobalCancel|MarketOrder|LimitOrder|bracketOrder|\.transmit", re.I)

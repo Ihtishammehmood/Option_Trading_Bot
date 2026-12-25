@@ -106,7 +106,12 @@ class SignalManager:
         """OBSERVED option price levels only - the bot never trades, so these are never reported as fills or executed exits."""
         p = sig["payload"]
         px = (row["bid"] + row["ask"]) / 2
-        for key, lvl, txt in (("target_2_observed", p.get("t2"), "T2"), ("target_1_observed", p.get("t1"), "T1")):
+        for key, lvl, txt in (
+            ("target_4_observed", p.get("tp4"), "T4"),
+            ("target_3_observed", p.get("tp3"), "T3"),
+            ("target_2_observed", p.get("tp2", p.get("t2")), "T2"),
+            ("target_1_observed", p.get("tp1", p.get("t1")), "T1"),
+        ):
             if lvl is not None and px >= lvl:
                 if self.s.add_signal_event(sig["signal_id"], key, now, f"mid={px:.2f} level={lvl:.2f}"):
                     self.n.notify_level(sig, f"{txt} level observed", f"option mid {px:.2f} >= {txt} reference {lvl:.2f}", now)
