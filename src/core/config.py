@@ -149,7 +149,7 @@ class ThetaConfig(BaseModel):
 
 class IBKRConfig(BaseModel):
     host: str = "127.0.0.1"
-    port: int = 7497
+    port: int = 7499
     client_id: int = 101
     market_data_type: int = 1          # 1 live, 2 frozen, 3 delayed, 4 delayed-frozen
     connect_timeout_seconds: float = 15.0
@@ -243,6 +243,7 @@ def _default_stop_profiles() -> list[DteStopProfile]:
         DteStopProfile(name="0 DTE", min_dte=0, max_dte=0, atr_multiplier=1.5, structure_buffer=0.25, max_loss_pct=0.35),
         DteStopProfile(name="1-3 DTE", min_dte=1, max_dte=3, atr_multiplier=1.5, structure_buffer=0.25, max_loss_pct=0.30),
         DteStopProfile(name="4-10 DTE", min_dte=4, max_dte=10, atr_multiplier=2.0, structure_buffer=0.50, max_loss_pct=0.25),
+        DteStopProfile(name="11-20 DTE", min_dte=11, max_dte=20, atr_multiplier=2.25, structure_buffer=0.50, max_loss_pct=0.22),
         DteStopProfile(name="21-45 DTE", min_dte=21, max_dte=45, atr_multiplier=2.5, structure_buffer=0.50, max_loss_pct=0.20),
     ]
 

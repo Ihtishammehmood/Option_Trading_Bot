@@ -82,6 +82,9 @@ def test_confirmed_swing_has_no_lookahead_bias():
     (3, "1-3 DTE", 0.30, 1.5, 0.25),
     (4, "4-10 DTE", 0.25, 2.0, 0.50),
     (10, "4-10 DTE", 0.25, 2.0, 0.50),
+    (11, "11-20 DTE", 0.22, 2.25, 0.50),
+    (14, "11-20 DTE", 0.22, 2.25, 0.50),
+    (20, "11-20 DTE", 0.22, 2.25, 0.50),
     (21, "21-45 DTE", 0.20, 2.5, 0.50),
     (45, "21-45 DTE", 0.20, 2.5, 0.50),
 ])
@@ -93,7 +96,7 @@ def test_supported_dte_profiles(dte, expected_name, expected_cap_pct, expected_m
     assert p.structure_buffer == expected_buf
 
 
-@pytest.mark.parametrize("bad_dte", [-1, 11, 14, 20, 46, 90])
+@pytest.mark.parametrize("bad_dte", [-1, 46, 90])
 def test_unsupported_dte_returns_unavailable(bad_dte):
     assert select_dte_profile(bad_dte, STOP_CFG) is None
     plan = calculate_exit_plan(
