@@ -11,10 +11,12 @@ from src.backtesting.execution import try_fill, _slip
 from src.core.config import AppConfig
 from src.core.timestamps import parse_hhmm
 from src.options.chain import OptionStore
-from src.options.contract_metadata import multiplier
+from src.options.contract_metadata import dividend_yield, expiry_time, multiplier
 from src.options.contract_selector import select_contract
+from src.options.implied_volatility import time_to_expiry_years
 from src.risk.risk_engine import (PortfolioRisk, size_position, underlying_invalidation, premium_stop,
                                   premium_targets, underlying_breached)
+from src.risk.stop_loss import calculate_exit_plan, confirmed_swing_high, confirmed_swing_low
 
 REGIME_NAME = {1: "BULLISH", 0: "NEUTRAL", -1: "BEARISH"}
 
@@ -151,6 +153,34 @@ class OptionsStrategy(bt.Strategy):
             status = "REJECTED_RISK"
         elif qty < 1:
             status, why = "REJECTED_RISK", "position_size_zero(premium exceeds risk budget)"
+        cal_dte = (pd.Timestamp(best.expiration).date() - now.date()).days
+        lb = self.cfg.stop_loss.swing_lookback
+        hist_n = min(len(d), max(60, 2 * lb + 20))
+        lows = list(d.low.get(ago=0, size=hist_n)) if hist_n > 0 else []
+        highs = list(d.high.get(ago=0, size=hist_n)) if hist_n > 0 else []
+        sw_low = confirmed_swing_low(lows, lookback=lb)
+        sw_high = confirmed_swing_high(highs, lookback=lb)
+        t_yrs = float(time_to_expiry_years(pd.Series([now]), pd.Series([best.expiration]), expiry_time(self.cfg, sym))[0])
+        tick = self.cfg.stop_loss.tick_size_overrides.get(sym, self.cfg.stop_loss.default_tick_size)
+        plan = calculate_exit_plan(
+            direction=direction,
+            dte=cal_dte,
+            underlying_entry=spot,
+            atr=float(d.atr[0]),
+            entry_premium=est_price,
+            stop_cfg=self.cfg.stop_loss,
+            target_multipliers=self.cfg.targets.multipliers,
+            swing_low=sw_low,
+            swing_high=sw_high,
+            strike=float(best.strike),
+            t_years=t_yrs,
+            r=self.cfg.specs.risk_free_rate,
+            q=dividend_yield(self.cfg, sym),
+            iv=float(best.iv_est) if pd.notna(best.iv_est) else None,
+            entry_bid=None,
+            entry_ask=None,
+            tick_size=tick,
+        )
         row = dict(timestamp=now, signal_id=sig, strategy_version=self.cfg.strategy.version, underlying_symbol=sym,
                    direction=direction, signal_type="CALL" if direction == "BULLISH" else "PUT", timeframe="5min",
                    market_regime=regime, underlying_price=spot, ema_9=d.ema9[0], ema_21=d.ema21[0], ema_50=d.ema50[0],
@@ -161,7 +191,8 @@ class OptionsStrategy(bt.Strategy):
                    gamma=best.gamma_est, theta=best.theta_est, vega=best.vega_est, implied_volatility=best.iv_est,
                    quote_timestamp=best.last_bar_end, signal_status=status, entry_type=ev["entry_type"],
                    breakout_level=ev["breakout_level"], option_last_price=best.last_price,
-                   greeks_method="ESTIMATE:BSM-European+bisection-IV (not exchange Greeks)")
+                   greeks_method="ESTIMATE:BSM-European+bisection-IV (not exchange Greeks)",
+                   **plan.as_dict())
         self.log.write("signals", row)
         if status != "APPROVED":
             self.log.write("rejected_signals", {**base_rej, "rejection_stage": "risk_management", "rejection_reason": why,

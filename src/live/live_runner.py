@@ -411,7 +411,7 @@ class LiveRunner:
                         slog.info("entry_rejected %s %s %s", sym, e.direction, e.reason); self.metrics.inc("events.rejected_rules")
                         continue                                           # rules-level rejections are logged, not alerted
                     rep.valid_events += 1
-                    sid = await self._process_event(sym, e, f.iloc[-1], boundary, now, now_et, rep, chain_cache)
+                    sid = await self._process_event(sym, e, f.iloc[-1], boundary, now, now_et, rep, chain_cache, feat_df=f)
                     if sid: rep.signals.append(sid)
                 self.s.set_kv(key, str(boundary))
         await self._monitor(now, now_et, rep, feats, regime, chain_cache)
@@ -429,7 +429,7 @@ class LiveRunner:
         t = boundary.strftime("%H:%M")
         return self.live.trading_window_start <= t <= self.live.trading_window_end
 
-    async def _process_event(self, sym, e, row, boundary, now, now_et, rep, chain_cache) -> str | None:
+    async def _process_event(self, sym, e, row, boundary, now, now_et, rep, chain_cache, feat_df=None) -> str | None:
         direction = e.direction
         if sym in self.blocked:
             self._reject(rep, sym, direction, "data_integrity", self.blocked[sym], now); return None
@@ -475,7 +475,38 @@ class LiveRunner:
             self._reject(rep, sym, direction, "deduplication", reason, now); return None
         rc = self.cfg.risk
         atr = float(row["atr"]); lvl = float(e.breakout_level)
-        t1, t2 = premium_targets(ask, rc.maximum_option_loss_percentage, rc.first_target_r, rc.second_target_r)
+        from src.options.contract_metadata import dividend_yield as cfg_div_yield, expiry_time as cfg_expiry_time
+        from src.options.implied_volatility import time_to_expiry_years
+        from src.risk.stop_loss import calculate_exit_plan, confirmed_swing_high, confirmed_swing_low
+        cal_dte = (pd.Timestamp(b.expiration).date() - now_et.date()).days
+        lb = self.cfg.stop_loss.swing_lookback
+        sw_low = confirmed_swing_low(feat_df["low"].tail(max(60, 2 * lb + 20)).tolist(), lookback=lb) if feat_df is not None and len(feat_df) else None
+        sw_high = confirmed_swing_high(feat_df["high"].tail(max(60, 2 * lb + 20)).tolist(), lookback=lb) if feat_df is not None and len(feat_df) else None
+        t_yrs = float(time_to_expiry_years(pd.Series([now_et]), pd.Series([b.expiration]), cfg_expiry_time(self.cfg, sym))[0])
+        rate_used = self.rate if self.rate is not None else self.cfg.specs.risk_free_rate
+        div_used = self.div_yield.get(sym, cfg_div_yield(self.cfg, sym))
+        tick = self.cfg.stop_loss.tick_size_overrides.get(sym, self.cfg.stop_loss.default_tick_size)
+        plan = calculate_exit_plan(
+            direction=direction,
+            dte=cal_dte,
+            underlying_entry=float(row["close"]),
+            atr=atr,
+            entry_premium=ask,
+            stop_cfg=self.cfg.stop_loss,
+            target_multipliers=self.cfg.targets.multipliers,
+            swing_low=sw_low,
+            swing_high=sw_high,
+            strike=float(b.strike),
+            t_years=t_yrs,
+            r=rate_used,
+            q=div_used,
+            iv=float(b.iv_est) if pd.notna(b.iv_est) else None,
+            entry_bid=bid,
+            entry_ask=ask,
+            tick_size=tick,
+        )
+        t1, t2 = plan.tp1, plan.tp2
+        und_stop = plan.underlying_stop_loss if plan.underlying_stop_loss is not None else underlying_invalidation(direction, lvl, atr, rc.stop_atr_multiple)
         valid_until = self.sigs.valid_until(now)
         sid = make_signal_id(self.cfg.strategy.version, sym, direction, b.contract_id, boundary)
         et_str = lambda t: pd.Timestamp(t).tz_convert(NY).strftime("%Y-%m-%d %H:%M:%S ET")
@@ -487,8 +518,10 @@ class LiveRunner:
             spread_pct=float(b.spread_pct), open_interest=_f(b.open_interest), volume=_f(b.volume), quote_timestamp=str(b.quote_timestamp),
             underlying_price=float(row["close"]), ema9=_f(row["ema9_15m"]), ema21=_f(row["ema21_15m"]), ema50=_f(row["ema50_15m"]), vwap=_f(row["vwap"]),
             rsi=_f(row["rsi"]), adx=_f(row["adx"]), atr=atr, rvol=_f(row["rvol"]), regime=row["regime"], breakout_level=lvl, entry_type=e.entry_type,
-            underlying_invalidation=underlying_invalidation(direction, lvl, atr, rc.stop_atr_multiple),
-            option_stop=premium_stop(ask, rc.maximum_option_loss_percentage), t1=t1, t2=t2, account_equity=dec.equity,
+            underlying_invalidation=und_stop,
+            option_stop=plan.premium_stop_loss, t1=t1, t2=t2,
+            **plan.as_dict(),
+            account_equity=dec.equity,
             risk_budget=dec.budget, quantity=qty, max_premium=qty * ask * mult, est_costs=qty * cost, multiplier=mult, multiplier_source=msrc,
             exposure_basis=dec.exposure_basis, signal_ts=et_str(now), expires_at=et_str(valid_until),
             ex_dividend=self._ex_div_text(sym, b.expiration), rate_used=self.rate if self.rate is not None else self.cfg.specs.risk_free_rate,

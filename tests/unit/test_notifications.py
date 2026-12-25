@@ -51,7 +51,7 @@ def test_signal_message_has_every_section_and_disclaimer():
 
 def test_missing_and_nan_fields_are_marked_unavailable_not_invented():
     t = mt.render(mt.DEFAULT_TEMPLATES["signal"], mt.signal_context(payload(gamma=float("nan"), rvol=None, option_stop=math.inf)))
-    assert "Gamma: UNAVAILABLE" in t and "RVOL: UNAVAILABLE" in t and "Option Stop Reference: UNAVAILABLE" in t
+    assert "Gamma: UNAVAILABLE" in t and "RVOL: UNAVAILABLE" in t and "Stop-Loss: UNAVAILABLE" in t
 
 def test_special_characters_escaped_and_template_configurable():
     t = mt.render(mt.DEFAULT_TEMPLATES["signal"], mt.signal_context(payload(entry_type="<b>&PDH")))

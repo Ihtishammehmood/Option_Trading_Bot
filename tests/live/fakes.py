@@ -39,7 +39,7 @@ class FakeTheta(MarketDataProvider):
     def __init__(self, world: World, spot_fn):
         self.w, self.spot_fn = world, spot_fn
         self.down = False; self.quote_age_s = 1.0; self.spot_offset = 0.0; self.spread = 0.02; self.oi = 3000.0; self.vol = 1000.0; self.drop_greeks = False
-        self.exclude: set[str] = set(); self.calls = 0
+        self.exclude: set[str] = set(); self.calls = 0; self.dtes = (14, 21)
     async def connect(self): pass
     async def disconnect(self): pass
     async def healthy(self): return not self.down
@@ -48,7 +48,7 @@ class FakeTheta(MarketDataProvider):
         if self.down: raise ProviderUnavailable("fake theta down")
         spot = self.spot_fn(symbol); now = self.w.now_et
         rows = []
-        for dte in (14, 21):
+        for dte in self.dtes:
             exp = (now.normalize() + pd.Timedelta(days=dte))
             T = dte / 365
             for k in np.arange(np.round(spot * 0.9), np.round(spot * 1.1) + 1, 1.0):

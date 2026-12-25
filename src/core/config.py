@@ -229,11 +229,43 @@ class LiveConfig(BaseModel):
         return self
 
 
+class DteStopProfile(BaseModel):
+    name: str
+    min_dte: int
+    max_dte: int
+    atr_multiplier: float = Field(gt=0)
+    structure_buffer: float = Field(ge=0)
+    max_loss_pct: float = Field(gt=0, lt=1)
+
+
+def _default_stop_profiles() -> list[DteStopProfile]:
+    return [
+        DteStopProfile(name="0 DTE", min_dte=0, max_dte=0, atr_multiplier=1.5, structure_buffer=0.25, max_loss_pct=0.35),
+        DteStopProfile(name="1-3 DTE", min_dte=1, max_dte=3, atr_multiplier=1.5, structure_buffer=0.25, max_loss_pct=0.30),
+        DteStopProfile(name="4-10 DTE", min_dte=4, max_dte=10, atr_multiplier=2.0, structure_buffer=0.50, max_loss_pct=0.25),
+        DteStopProfile(name="21-45 DTE", min_dte=21, max_dte=45, atr_multiplier=2.5, structure_buffer=0.50, max_loss_pct=0.20),
+    ]
+
+
+class StopLossConfig(BaseModel):
+    atr_period: int = 14
+    swing_lookback: int = 2
+    default_tick_size: float = Field(0.01, gt=0)
+    tick_size_overrides: dict[str, float] = {}
+    profiles: list[DteStopProfile] = Field(default_factory=_default_stop_profiles)
+
+
+class TargetsConfig(BaseModel):
+    multipliers: list[float] = [1.0, 1.5, 2.0, 3.0]
+
+
 class AppConfig(BaseModel):
     live: LiveConfig = LiveConfig()
     execution: ExecutionConfig = ExecutionConfig()
     backtest: BacktestConfig = BacktestConfig()
     specs: InstrumentSpecs = InstrumentSpecs()
+    stop_loss: StopLossConfig = StopLossConfig()
+    targets: TargetsConfig = TargetsConfig()
     data: DataConfig
     market: MarketConfig
     strategy: StrategyConfig
@@ -262,4 +294,6 @@ def load_config(config_dir: str | Path = "config") -> AppConfig:
         instruments=uni["instruments"], regime_references=uni["regime_references"],
         execution=settings.get("execution", {}), backtest=settings.get("backtest", {}),
         specs=uni.get("specs", {}),
+        stop_loss=risk.get("stop_loss", {}),
+        targets=risk.get("targets", {}),
     )

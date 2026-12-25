@@ -68,6 +68,7 @@ def env(data, tmp_path): return Env(data, tmp_path)
 
 # ---------------------------------------------------------------- core flow
 def test_valid_signal_flows_to_telegram_and_is_recorded(env):
+    env.theta.dtes = (10, 21)
     rep = env.cycle()
     assert rep.valid_events >= 1 and len(rep.signals) == 1, rep.rejections
     sid = rep.signals[0]; sig = env.state.get_signal(sid)
@@ -212,10 +213,11 @@ def test_regime_change_contract_unavailable_and_expiry(env):
     assert env3.runner.sigs.monitor(env3.now + pd.Timedelta(minutes=45), {})[0]["change"] == "EXPIRED"
 
 def test_target_levels_are_reported_as_observations_not_fills(env):
+    env.theta.dtes = (10, 21)
     sid, sig = _signal(env)
     p = sig["payload"]; env.world.now = env.now + pd.Timedelta(minutes=3)          # fresh quotes at the monitoring time
     ch = asyncio.run(env.theta.get_option_chain("AAPL"))
-    row = ch.contract_id == sig["contract_id"]; ch.loc[row, ["bid", "ask"]] = p["t1"] + 0.5
+    row = ch.contract_id == sig["contract_id"]; ch.loc[row, ["bid", "ask"]] = (p["t1"] + p["t2"]) / 2
     env.runner.sigs.monitor(env.now + pd.Timedelta(minutes=3), {"AAPL": {"spot": p["underlying_price"], "regime": "BULLISH", "chain": ch}})
     env.runner.sigs.monitor(env.now + pd.Timedelta(minutes=4), {"AAPL": {"spot": p["underlying_price"], "regime": "BULLISH", "chain": ch}})   # repeat: no 2nd alert
     env.world.now = env.now + pd.Timedelta(minutes=4); env.deliver()

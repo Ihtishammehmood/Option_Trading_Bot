@@ -55,10 +55,15 @@ TRADE PLAN
 ━━━━━━━━━━━━━━━━
 
 Option Entry Reference: {option_ask}
-Underlying Invalidation: {underlying_invalidation}
-Option Stop Reference: {option_stop}
-Target 1: {t1}
-Target 2: {t2}
+Underlying Stop-Loss: {underlying_stop_loss}
+Stop-Loss: {premium_stop_loss}
+Initial Risk (R): {initial_risk}
+TP1: {tp1} (+1R)
+TP2: {tp2} (+1.5R)
+TP3: {tp3} (+2R)
+TP4: {tp4} (+3R)
+DTE Profile: {dte_profile}
+Stop Status: {stop_calculation_status} ({stop_calculation_method})
 
 ━━━━━━━━━━━━━━━━
 RISK MANAGEMENT
@@ -164,6 +169,16 @@ def signal_context(p: dict) -> dict:
         rvol=fmt(p.get("rvol"), 2), regime=p.get("regime", UNAVAILABLE), breakout_level=fmt(p.get("breakout_level"), 2, money=True),
         entry_type=p.get("entry_type", UNAVAILABLE), underlying_invalidation=fmt(p.get("underlying_invalidation"), 2, money=True),
         option_stop=fmt(p.get("option_stop"), 2, money=True), t1=fmt(p.get("t1"), 2, money=True), t2=fmt(p.get("t2"), 2, money=True),
+        underlying_stop_loss=fmt(p.get("underlying_stop_loss"), 2, money=True),
+        premium_stop_loss=fmt(p.get("premium_stop_loss", p.get("option_stop")), 2, money=True),
+        initial_risk=fmt(p.get("initial_risk"), 2, money=True),
+        tp1=fmt(p.get("tp1", p.get("t1")), 2, money=True),
+        tp2=fmt(p.get("tp2", p.get("t2")), 2, money=True),
+        tp3=fmt(p.get("tp3"), 2, money=True),
+        tp4=fmt(p.get("tp4"), 2, money=True),
+        dte_profile=p.get("dte_profile", UNAVAILABLE),
+        stop_calculation_status=p.get("stop_calculation_status", UNAVAILABLE),
+        stop_calculation_method=p.get("stop_calculation_method", UNAVAILABLE),
         account_equity=fmt(p.get("account_equity"), 0, money=True), risk_budget=fmt(p.get("risk_budget"), 2, money=True),
         quantity=fmt(p.get("quantity"), 0), max_premium=fmt(p.get("max_premium"), 2, money=True), est_costs=fmt(p.get("est_costs"), 2, money=True), exposure_basis=p.get("exposure_basis", UNAVAILABLE),
         v_regime=vs("regime"), v_trend=vs("trend"), v_momentum=vs("momentum"), v_breakout=vs("breakout"), v_liquidity=vs("liquidity"),
